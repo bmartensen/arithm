@@ -66,11 +66,11 @@ Unsigned Store MSIX package `.work/Arithm-2.0.3.msix` (Windows 10/11 x64, `Windo
 - Live calculation and plotting as you type
 - Variables, constants, implicit multiplication and custom plot ranges
 - Explicit, parametric, polar and implicit 2D curves plus 2D scalar fields with contours
-- Expression history, examples and clipboard export, completely offline
+- Built-in examples and clipboard export, completely offline
 
 **Screenshots** (`media/screenshots/en-US/`, 1280×720, in this order, with captions):
 
-1. `01-curves.png`: Two 2D curves (`g := sin(x); h := cos(x)`) with examples and history
+1. `01-curves.png`: Two 2D curves (`g := sin(x); h := cos(x)`) with examples sidebar
 2. `02-field-2d.png`: 2D scalar field (`sin(x) * cos(y)`) with contour lines
 3. `03-implicit-2d.png`: Implicit 2D curve and region (`x^2 + y^2 <= 4; x^2 + y^2 = 1`)
 
@@ -107,11 +107,11 @@ Unsigned Store MSIX package `.work/Arithm-2.0.3.msix` (Windows 10/11 x64, `Windo
 - Berechnung und grafische Darstellung direkt beim Tippen
 - Variablen, Konstanten, implizite Multiplikation und eigene Achsenbereiche
 - Explizite, parametrische, polare und implizite 2D-Kurven sowie 2D-Skalarfelder mit Konturen
-- Verlauf, Beispiele und Export in die Zwischenablage, vollständig offline
+- Beispiele und Export in die Zwischenablage, vollständig offline
 
 **Screenshots** (`media/screenshots/de-DE/`, 1280×720, in dieser Reihenfolge, mit Bildunterschriften):
 
-1. `01-kurven.png`: Zwei 2D-Kurven (`g := sin(x); h := cos(x)`) mit Beispielen und Verlauf
+1. `01-kurven.png`: Zwei 2D-Kurven (`g := sin(x); h := cos(x)`) mit Beispielen in der Seitenleiste
 2. `02-skalarfeld-2d.png`: 2D-Skalarfeld (`sin(x) * cos(y)`) mit Konturlinien
 3. `03-implizit-2d.png`: Implizite 2D-Kurve und Fläche (`x^2 + y^2 <= 4; x^2 + y^2 = 1`)
 

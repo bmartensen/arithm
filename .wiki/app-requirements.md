@@ -15,7 +15,7 @@ Agreed behavior of Arithm 2.0; open work is tracked in [issues](https://github.c
 - Expressions evaluate live on every edit with no network access.
 - A single input line supports multiple semicolon-separated statements, variable definitions and curves (for example `a = 2; sin(a*x); cos(x)`), while also accepting `:=` assignments (`g := sin(x); h := cos(x)`).
 - A full-width output bar directly below the input displays either the formatted scalar result (for example `2` for `1+1`), the active plot mode and range, or a localized syntax/evaluation diagnostic when the expression is incomplete or invalid.
-- The plot stays permanently visible on the left; an optional resizable right sidebar offers recent expression history, example pills (covering scalar, 1D, parametric, polar, 2D field and implicit expressions) and appearance controls.
+- The plot stays permanently visible on the left; an optional resizable right sidebar offers example pills (covering scalar, 1D, parametric, polar, 2D field and implicit expressions) and appearance controls.
 - Keyboard shortcuts and subtle icon buttons copy the scalar result or rendered plot image and open a compact Info dialog containing a syntax reference, About details and bundled third-party license notices.
 
 ## Mathematical engine and syntax
@@ -44,7 +44,7 @@ Agreed behavior of Arithm 2.0; open work is tracked in [issues](https://github.c
 
 ## Persistence and window behavior
 
-- User settings (theme preference, language override, default plot ranges, history entries, and window size/position/maximized state) are persisted in Windows app-local storage (`%LOCALAPPDATA%\Arithm\settings.json`), never in the installation directory.
+- User settings (theme preference, language override, default plot ranges, and window size/position/maximized state) are persisted in Windows app-local storage (`%LOCALAPPDATA%\Arithm\settings.json`), never in the installation directory. Typed expressions are never persisted on disk.
 - On launch, saved window bounds are validated against currently connected monitor work areas before window creation; when absent or off-screen, the window centers on the primary monitor. DWM cloaking keeps the window hidden until initial placement and first render settle.
 
 ## Exclusions

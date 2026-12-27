@@ -122,7 +122,7 @@ impl ArithmApp {
         }
     }
 
-    /// Configure initial expression, sidebar, theme, language and demo history (for deterministic screenshots).
+    /// Configure initial expression, sidebar, theme and language (for deterministic screenshots).
     pub fn configure_demo_state(
         &mut self,
         ctx: &egui::Context,
@@ -130,11 +130,9 @@ impl ArithmApp {
         show_drawer: bool,
         theme: ThemePreference,
         language: LanguagePreference,
-        history: Vec<String>,
     ) {
         self.settings.theme = theme;
         self.settings.language = language;
-        self.settings.history = history;
         let dark_mode = resolve_dark_mode(ctx, theme);
         apply_theme(ctx, dark_mode);
         self.last_dark_mode = Some(dark_mode);
@@ -184,21 +182,9 @@ impl ArithmApp {
         }
     }
 
-    fn record_current_if_valid(&mut self) {
-        if self.outcome.is_ok() && !self.input.trim().is_empty() {
-            self.settings.record_history(&self.input);
-            save_settings(&self.settings);
-        }
-    }
-
-    fn set_expression(&mut self, expr: String, record_history: bool) {
-        self.record_current_if_valid();
+    fn set_expression(&mut self, expr: String) {
         self.input = expr;
         self.reevaluate(true);
-        if record_history && self.outcome.is_ok() {
-            self.settings.record_history(&self.input);
-            save_settings(&self.settings);
-        }
         self.refocus_input = true;
     }
 
@@ -386,10 +372,6 @@ impl ArithmApp {
                     self.reevaluate(true);
                 }
                 if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                    if self.outcome.is_ok() && !self.input.trim().is_empty() {
-                        self.settings.record_history(&self.input);
-                        save_settings(&self.settings);
-                    }
                     resp.request_focus();
                 }
 
@@ -587,7 +569,7 @@ impl ArithmApp {
     }
 
     fn render_sidebar(&mut self, ui: &mut egui::Ui, s: &Strings, dark_mode: bool) {
-        let mut chosen_expr: Option<(String, bool)> = None;
+        let mut chosen_expr: Option<String> = None;
         let mut settings_changed = false;
         let section_color = if dark_mode {
             Color32::from_rgb(154, 162, 178)
@@ -602,7 +584,7 @@ impl ArithmApp {
                 .show(ui, |ui| {
                     let chip_max_w = ui.available_width().max(120.0);
 
-                    // --- Examples (Android/Material-style wrapping pills) ---
+                    // --- Examples (wrapping pills) ---
                     ui.label(
                         egui::RichText::new(s.examples_heading)
                             .font(FontId::new(12.0, FontFamily::Proportional))
@@ -618,61 +600,10 @@ impl ArithmApp {
                                 .on_hover_text(ex.expression)
                                 .clicked()
                             {
-                                chosen_expr = Some((ex.expression.to_owned(), true));
+                                chosen_expr = Some(ex.expression.to_owned());
                             }
                         }
                     });
-
-                    ui.add_space(9.0);
-                    ui.separator();
-                    ui.add_space(6.0);
-
-                    // --- Recent history (wrapping monospace pills) ---
-                    ui.horizontal(|ui| {
-                        ui.label(
-                            egui::RichText::new(s.recent_heading)
-                                .font(FontId::new(12.0, FontFamily::Proportional))
-                                .strong()
-                                .color(section_color),
-                        );
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if !self.settings.history.is_empty()
-                                && ui
-                                    .add(
-                                        egui::Button::new(
-                                            egui::RichText::new(s.clear_history)
-                                                .font(FontId::new(11.5, FontFamily::Proportional))
-                                                .color(section_color),
-                                        )
-                                        .frame(false),
-                                    )
-                                    .clicked()
-                            {
-                                self.settings.history.clear();
-                                settings_changed = true;
-                            }
-                        });
-                    });
-                    ui.add_space(6.0);
-                    if self.settings.history.is_empty() {
-                        ui.label(
-                            egui::RichText::new(s.no_recent)
-                                .font(FontId::new(12.0, FontFamily::Proportional))
-                                .color(section_color),
-                        );
-                    } else {
-                        ui.horizontal_wrapped(|ui| {
-                            ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-                            for item in &self.settings.history {
-                                if pill_chip(ui, item, None, true, chip_max_w, dark_mode)
-                                    .on_hover_text(item)
-                                    .clicked()
-                                {
-                                    chosen_expr = Some((item.clone(), false));
-                                }
-                            }
-                        });
-                    }
 
                     ui.add_space(9.0);
                     ui.separator();
@@ -731,8 +662,8 @@ impl ArithmApp {
         if settings_changed {
             save_settings(&self.settings);
         }
-        if let Some((expr, record)) = chosen_expr {
-            self.set_expression(expr, record);
+        if let Some(expr) = chosen_expr {
+            self.set_expression(expr);
         }
     }
 
@@ -1180,7 +1111,7 @@ impl eframe::App for ArithmApp {
                 self.render_output_card(ui, lang, s, dark_mode);
             });
 
-        // Optional right sidebar: History, Examples (wrapping pills) and Appearance.
+        // Optional right sidebar: Examples (wrapping pills) and Appearance.
         // Capped so the plot on the left always remains clearly visible.
         if self.show_drawer {
             let total_w = ui.available_width();
@@ -1234,9 +1165,6 @@ impl eframe::App for ArithmApp {
         }
         if let Some(st) = &self.tracked_window {
             self.settings.window = Some(st.clone());
-        }
-        if self.outcome.is_ok() && !self.input.trim().is_empty() {
-            self.settings.record_history(&self.input);
         }
         save_settings(&self.settings);
     }
