@@ -1,0 +1,16 @@
+# Rust build outputs
+/target/
+
+# Local build, packaging and test artifacts
+/.work/
+*.msix
+*.msixbundle
+*.sha256
+
+# Local editor and OS files
+/.idea/
+/.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

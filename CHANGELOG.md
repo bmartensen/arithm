@@ -1,0 +1,11 @@
+# Changelog
+
+User-visible changes by released version, newest first. Intermediate builds are folded into the next listed version. Current behavior is documented in the [wiki](.wiki/README.md).
+
+## 2.0.2
+
+- Native Rust Windows 10/11 x64 desktop calculator and 2D mathematical expression plotter packaged as a self-contained Microsoft Store MSIX.
+- Live calculation and plotting as you type with natural syntax (`2x`, constants, variables, named curves, `=` and `:=`, custom plot bounds) and automatic mode detection.
+- Interactive 2D curve plotting (explicit, multi-curve, parametric, polar) with pan, cursor-centered zoom, crosshair readout and clean asymptote splitting.
+- Automatic 2D scalar field visualization (heatmap with marching-squares contour lines and live `(x, y) → z` readout) and implicit 2D equations and inequalities (`x^2 + y^2 = 1`, `x^2 + y^2 <= 4`).
+- German and English interface with native Windows typography, system light/dark theme, optional right sidebar with history and example pills, clipboard copy, validated window geometry persistence with flicker-free startup, and built-in syntax reference and third-party license notices.

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Project wiki
+    url: https://github.com/bmartensen/arithm/blob/develop/.wiki/README.md
+    about: Current state, agreed behavior and durable decisions for Arithm.
