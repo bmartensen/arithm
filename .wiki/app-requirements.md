@@ -44,7 +44,7 @@ Agreed behavior of Arithm 2.0; open work is tracked in [issues](https://github.c
 
 ## Persistence and window behavior
 
-- User settings (theme preference, language override, default plot ranges, and window size/position/maximized state) are persisted in Windows app-local storage (`%LOCALAPPDATA%\Arithm\settings.json`), never in the installation directory. Typed expressions are never persisted on disk.
+- User settings (theme preference, language override, default plot ranges, and window size/position/maximized state) are persisted in Windows app-local storage (`%LOCALAPPDATA%\Arithm\settings.json`), never in the installation directory.
 - On launch, saved window bounds are validated against currently connected monitor work areas before window creation; when absent or off-screen, the window centers on the primary monitor. DWM cloaking keeps the window hidden until initial placement and first render settle.
 
 ## Exclusions

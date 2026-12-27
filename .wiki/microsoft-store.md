@@ -59,7 +59,7 @@ Unsigned Store MSIX package `.work/Arithm-2.0.4.msix` (Windows 10/11 x64, `Windo
 >
 > Pan and zoom the plot, read coordinates and field values at the cursor, and copy results or plots to the clipboard. Arithm works offline without accounts or telemetry.
 
-**What's new in this version:** Removed expression history so typed expressions are never stored on disk
+**What's new in this version:** Minor bug fixes and UI improvements
 
 **Product features:**
 
@@ -100,7 +100,7 @@ Unsigned Store MSIX package `.work/Arithm-2.0.4.msix` (Windows 10/11 x64, `Windo
 >
 > Verschiebe und zoome die Ansicht, lies Koordinaten und Feldwerte am Mauszeiger ab und kopiere Ergebnisse oder Grafiken in die Zwischenablage. Arithm arbeitet offline ohne Konto und ohne Telemetrie.
 
-**What's new in this version:** Verlauf entfernt, damit eingegebene Ausdrücke nicht dauerhaft gespeichert werden
+**What's new in this version:** Kleinere Fehlerbehebungen und Oberflächenverbesserungen
 
 **Product features:**
 

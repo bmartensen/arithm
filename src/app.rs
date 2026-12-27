@@ -28,6 +28,7 @@ use crate::window::{MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, set_window_cloaked, win
 
 const THIRD_PARTY_NOTICES: &str = include_str!("../licenses/THIRD_PARTY_NOTICES.md");
 const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+const REPOSITORY_URL: &str = env!("CARGO_PKG_REPOSITORY");
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum InfoTab {
@@ -1048,6 +1049,8 @@ impl ArithmApp {
                         ui.label(s.about_summary);
                         ui.add_space(8.0);
                         ui.weak(s.about_copyright);
+                        ui.add_space(2.0);
+                        ui.hyperlink_to(REPOSITORY_URL, REPOSITORY_URL);
                     }
                     InfoTab::Licenses => {
                         egui::ScrollArea::vertical()
