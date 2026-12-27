@@ -2,6 +2,10 @@
 
 User-visible changes by released version, newest first. Intermediate builds are folded into the next listed version. Current behavior is documented in the [wiki](.wiki/README.md).
 
+## 2.0.5
+
+- Added light-theme unplated taskbar icon assets for Windows 10/11 and linked the public repository in the About dialog.
+
 ## 2.0.4
 
 - Removed persistent expression history from the sidebar and settings so typed expressions are never stored on disk (standard in-memory undo/redo stays available).

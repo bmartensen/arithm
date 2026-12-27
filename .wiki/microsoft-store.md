@@ -45,7 +45,7 @@ IARC questionnaire, app category Utility. All content questions answered "No" (o
 
 ## Packages
 
-Unsigned Store MSIX package `.work/Arithm-2.0.4.msix` (Windows 10/11 x64, `Windows.Desktop` MinVersion `10.0.17763.0`), built via `.\tools\build_msix.ps1` as documented in [development](development.md). Partner Center signs the package on submission.
+Unsigned Store MSIX package `.work/Arithm-2.0.5.msix` (Windows 10/11 x64, `Windows.Desktop` MinVersion `10.0.17763.0`), built via `.\tools\build_msix.ps1` as documented in [development](development.md). Partner Center signs the package on submission.
 
 ## Store listing en-US
 
@@ -59,7 +59,7 @@ Unsigned Store MSIX package `.work/Arithm-2.0.4.msix` (Windows 10/11 x64, `Windo
 >
 > Pan and zoom the plot, read coordinates and field values at the cursor, and copy results or plots to the clipboard. Arithm works offline without accounts or telemetry.
 
-**What's new in this version:** Removed expression history so typed expressions are never stored on disk
+**What's new in this version:** Minor bug fixes and UI improvements
 
 **Product features:**
 
@@ -100,7 +100,7 @@ Unsigned Store MSIX package `.work/Arithm-2.0.4.msix` (Windows 10/11 x64, `Windo
 >
 > Verschiebe und zoome die Ansicht, lies Koordinaten und Feldwerte am Mauszeiger ab und kopiere Ergebnisse oder Grafiken in die Zwischenablage. Arithm arbeitet offline ohne Konto und ohne Telemetrie.
 
-**What's new in this version:** Verlauf entfernt, damit eingegebene Ausdrücke nicht dauerhaft gespeichert werden
+**What's new in this version:** Kleinere Fehlerbehebungen und Oberflächenverbesserungen
 
 **Product features:**
 
@@ -146,7 +146,7 @@ Unsigned Store MSIX package `.work/Arithm-2.0.4.msix` (Windows 10/11 x64, `Windo
 | File | Use | Size |
 |---|---|---|
 | `packaging/msix/assets/StoreLogo.scale-*.png` | Store logo (scales 100–400%) | 50×50 to 200×200 |
-| `packaging/msix/assets/Square44x44Logo.*.png` | App list & taskbar icon (scales & unplated targetsize) | 16×16 to 256×256 |
+| `packaging/msix/assets/Square44x44Logo.*.png` | App list & taskbar icon (scales, unplated & light-unplated targetsize) | 16×16 to 256×256 |
 | `packaging/msix/assets/Square150x150Logo.scale-*.png` | Medium tile (scales 100–400%) | 150×150 to 600×600 |
 | `packaging/msix/assets/Wide310x150Logo.scale-*.png` | Wide tile (scales 100–200%) | 310×150 to 620×300 |
 | `media/store-logos/poster-720x1080.png` | Partner Center poster art (9:16) | 720×1080 |
