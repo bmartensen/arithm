@@ -45,7 +45,7 @@ IARC questionnaire, app category Utility. All content questions answered "No" (o
 
 ## Packages
 
-Unsigned Store MSIX package `.work/Arithm-2.0.4.msix` (Windows 10/11 x64, `Windows.Desktop` MinVersion `10.0.17763.0`), built via `.\tools\build_msix.ps1` as documented in [development](development.md). Partner Center signs the package on submission.
+Unsigned Store MSIX package `.work/Arithm-2.0.5.msix` (Windows 10/11 x64, `Windows.Desktop` MinVersion `10.0.17763.0`), built via `.\tools\build_msix.ps1` as documented in [development](development.md). Partner Center signs the package on submission.
 
 ## Store listing en-US
 
