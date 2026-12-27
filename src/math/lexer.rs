@@ -16,6 +16,7 @@ pub enum TokenKind {
     Comma,
     Semicolon,
     Assign,     // =
+    EqEq,       // ==
     ColonEqual, // :=
     Lt,         // <
     Le,         // <= or ≤
@@ -30,6 +31,8 @@ pub struct Token {
     pub span: Span,
 }
 
+const MAX_TOKENS: usize = 2048;
+
 pub fn tokenize(input: &str) -> Result<Vec<Token>, Diagnostic> {
     let mut tokens = Vec::new();
     let mut chars = input.char_indices().peekable();
@@ -38,6 +41,12 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, Diagnostic> {
         if ch.is_whitespace() {
             chars.next();
             continue;
+        }
+        if tokens.len() >= MAX_TOKENS {
+            return Err(Diagnostic::new(
+                DiagnosticKind::RecursionLimit,
+                Some(Span::new(start, start + ch.len_utf8())),
+            ));
         }
 
         match ch {
@@ -123,7 +132,7 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, Diagnostic> {
                 if let Some(&(_, '=')) = chars.peek() {
                     chars.next();
                     tokens.push(Token {
-                        kind: TokenKind::Assign,
+                        kind: TokenKind::EqEq,
                         span: Span::new(start, start + 2),
                     });
                 } else {
@@ -265,6 +274,22 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, Diagnostic> {
                             }
                         }
                     }
+                }
+
+                // Reject malformed numbers with an extra decimal point such as `1.2.3` or `1e2.3`.
+                if let Some(&(_, '.')) = chars.peek() {
+                    while let Some(&(idx, ch)) = chars.peek() {
+                        if ch.is_ascii_digit() || ch == '.' {
+                            chars.next();
+                            end = idx + 1;
+                        } else {
+                            break;
+                        }
+                    }
+                    return Err(Diagnostic::new(
+                        DiagnosticKind::InvalidNumber(input[start..end].to_owned()),
+                        Some(Span::new(start, end)),
+                    ));
                 }
 
                 let slice = &input[start..end];

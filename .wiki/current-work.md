@@ -4,7 +4,7 @@ The current state of the product and the repository. Open work is in [GitHub Iss
 
 ## Release
 
-**Arithm 2.0.2**, tag `v2.0.2` on `main`.
+**Arithm 2.0.3**, tag `v2.0.3` on `main`.
 
 ## Implemented state
 
@@ -16,7 +16,7 @@ Arithm is a native Rust Windows x64 application built with `eframe`/`egui` and `
 
 ## Verification
 
-Automated checks in [development](development.md) (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `tools/build_msix.ps1`) cover lexer/parser/precedence/diagnostics, mode classification, 1D asymptote splitting, parametric and polar sampling, marching-squares contour extraction, 2D scalar field and implicit inequality rendering, DE/EN localization parity and diagnostic formatting, settings round-trip persistence, monitor-bounds window validation/centering, and MSIX manifest/version/package creation.
+Automated checks in [development](development.md) (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `tools/build_msix.ps1`) cover lexer/parser/precedence/diagnostics, built-in functions, domain/`NaN` safety, nesting and recursion limits, mode classification, 1D asymptote splitting, parametric and polar sampling, marching-squares contour extraction, 2D scalar field and implicit inequality rendering, DE/EN localization parity and diagnostic formatting, settings round-trip persistence, monitor-bounds window validation/centering, and MSIX manifest/version/package creation.
 
 ## Known limits
 
