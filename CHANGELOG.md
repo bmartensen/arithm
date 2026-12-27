@@ -2,6 +2,11 @@
 
 User-visible changes by released version, newest first. Intermediate builds are folded into the next listed version. Current behavior is documented in the [wiki](.wiki/README.md).
 
+## 2.0.3
+
+- Hardened the expression parser and evaluator against deeply nested inputs, malformed numbers, `NaN` bounds in `clamp`, `min`/`max` `NaN` propagation, and variable reassignments.
+- Added upfront argument-count and nested-tuple checks for plotted expressions and separated `==` comparisons from `=` assignments.
+
 ## 2.0.2
 
 - Native Rust Windows 10/11 x64 desktop calculator and 2D mathematical expression plotter packaged as a self-contained Microsoft Store MSIX.
