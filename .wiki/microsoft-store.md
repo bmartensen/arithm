@@ -146,7 +146,7 @@ Unsigned Store MSIX package `.work/Arithm-2.0.4.msix` (Windows 10/11 x64, `Windo
 | File | Use | Size |
 |---|---|---|
 | `packaging/msix/assets/StoreLogo.scale-*.png` | Store logo (scales 100–400%) | 50×50 to 200×200 |
-| `packaging/msix/assets/Square44x44Logo.*.png` | App list & taskbar icon (scales & unplated targetsize) | 16×16 to 256×256 |
+| `packaging/msix/assets/Square44x44Logo.*.png` | App list & taskbar icon (scales, unplated & light-unplated targetsize) | 16×16 to 256×256 |
 | `packaging/msix/assets/Square150x150Logo.scale-*.png` | Medium tile (scales 100–400%) | 150×150 to 600×600 |
 | `packaging/msix/assets/Wide310x150Logo.scale-*.png` | Wide tile (scales 100–200%) | 310×150 to 620×300 |
 | `media/store-logos/poster-720x1080.png` | Partner Center poster art (9:16) | 720×1080 |

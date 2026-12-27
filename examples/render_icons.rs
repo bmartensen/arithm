@@ -138,6 +138,14 @@ fn main() {
             sz,
             0.94,
         );
+        save_asset(
+            &assets_dir,
+            &format!("Square44x44Logo.targetsize-{sz}_altform-lightunplated.png"),
+            &tree,
+            sz,
+            sz,
+            0.94,
+        );
     }
 
     for &(w, h, name) in &[
@@ -197,7 +205,7 @@ fn main() {
     }
 
     println!(
-        "Generated 29 MSIX assets in {} and 5 Store logos in {}",
+        "Generated 34 MSIX assets in {} and 5 Store logos in {}",
         assets_dir.display(),
         store_dir.display()
     );
