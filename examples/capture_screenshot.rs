@@ -88,20 +88,7 @@ fn main() -> eframe::Result {
         options,
         Box::new(move |cc| {
             let mut app = ArithmApp::new(cc);
-            app.configure_demo_state(
-                &cc.egui_ctx,
-                &expr,
-                show_drawer,
-                theme,
-                lang,
-                vec![
-                    "1+1".to_owned(),
-                    "sin(x)".to_owned(),
-                    "exp(-0.2*x^2) * cos(4x)".to_owned(),
-                    "x^2 + y^2 = 1".to_owned(),
-                    "tan(x)".to_owned(),
-                ],
-            );
+            app.configure_demo_state(&cc.egui_ctx, &expr, show_drawer, theme, lang);
             Ok(Box::new(CaptureWrapper {
                 inner: app,
                 output: out,

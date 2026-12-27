@@ -2,6 +2,10 @@
 
 User-visible changes by released version, newest first. Intermediate builds are folded into the next listed version. Current behavior is documented in the [wiki](.wiki/README.md).
 
+## 2.0.4
+
+- Removed persistent expression history from the sidebar and settings so typed expressions are never stored on disk (standard in-memory undo/redo stays available).
+
 ## 2.0.3
 
 - Hardened the expression parser and evaluator against deeply nested inputs, malformed numbers, `NaN` bounds in `clamp`, `min`/`max` `NaN` propagation, and variable reassignments.

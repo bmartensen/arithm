@@ -6,8 +6,6 @@ use serde::{Deserialize, Serialize};
 use crate::i18n::LanguagePreference;
 use crate::plot::{DEFAULT_X_MAX, DEFAULT_X_MIN};
 
-const MAX_HISTORY_ITEMS: usize = 30;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum ThemePreference {
     #[default]
@@ -34,7 +32,6 @@ pub struct AppSettings {
     pub language: LanguagePreference,
     pub default_x_min: f64,
     pub default_x_max: f64,
-    pub history: Vec<String>,
     pub window: Option<WindowState>,
 }
 
@@ -45,21 +42,8 @@ impl Default for AppSettings {
             language: LanguagePreference::System,
             default_x_min: DEFAULT_X_MIN,
             default_x_max: DEFAULT_X_MAX,
-            history: Vec::new(),
             window: None,
         }
-    }
-}
-
-impl AppSettings {
-    pub fn record_history(&mut self, expr: &str) {
-        let trimmed = expr.trim();
-        if trimmed.is_empty() {
-            return;
-        }
-        self.history.retain(|item| item != trimmed);
-        self.history.insert(0, trimmed.to_owned());
-        self.history.truncate(MAX_HISTORY_ITEMS);
     }
 }
 
@@ -96,7 +80,6 @@ pub fn load_settings_from(path: &Path) -> AppSettings {
         settings.default_x_min = DEFAULT_X_MIN;
         settings.default_x_max = DEFAULT_X_MAX;
     }
-    settings.history.truncate(MAX_HISTORY_ITEMS);
     settings
 }
 
@@ -126,25 +109,31 @@ mod tests {
     use super::*;
 
     #[test]
-    fn settings_round_trip_and_history_deduplication() {
-        let mut settings = AppSettings {
+    fn settings_round_trip_and_legacy_history_is_dropped() {
+        let settings = AppSettings {
             theme: ThemePreference::Dark,
             language: LanguagePreference::German,
             ..Default::default()
         };
-        settings.record_history("1+1");
-        settings.record_history("sin(x)");
-        settings.record_history("1+1");
-        assert_eq!(
-            settings.history,
-            vec!["1+1".to_owned(), "sin(x)".to_owned()]
-        );
 
         let dir = std::env::temp_dir().join(format!("arithm_test_settings_{}", std::process::id()));
         let path = dir.join("settings.json");
-        save_settings_to(&path, &settings).expect("save settings");
+
+        // Existing config files that still contain a legacy `history` array must load cleanly
+        // and omit `history` once saved again.
+        fs::create_dir_all(&dir).expect("create temp dir");
+        fs::write(
+            &path,
+            r#"{"theme":"Dark","language":"German","history":["1+1","sin(x)"]}"#,
+        )
+        .expect("write legacy settings");
         let loaded = load_settings_from(&path);
         assert_eq!(loaded, settings);
+
+        save_settings_to(&path, &loaded).expect("save settings");
+        let saved_raw = fs::read_to_string(&path).expect("read saved settings");
+        assert!(!saved_raw.contains("history"));
+        assert_eq!(load_settings_from(&path), settings);
         let _ = fs::remove_dir_all(&dir);
     }
 }
