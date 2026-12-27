@@ -1,7 +1,9 @@
 use std::collections::{BTreeSet, HashSet};
 
 use crate::math::ast::{BinOp, CompareOp, Diagnostic, DiagnosticKind, Expr, Program, Stmt};
-use crate::math::eval::{EvalEnv, UserFunction, builtin_constant, is_builtin_function};
+use crate::math::eval::{
+    EvalEnv, UserFunction, builtin_constant, is_builtin_function, validate_builtin_arity,
+};
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct BoundsOverride {
@@ -105,10 +107,11 @@ pub fn classify_and_evaluate(program: &Program) -> Result<EvalOutcome, Diagnosti
     for stmt in &program.statements {
         match stmt {
             Stmt::Assign { name, expr } => {
-                validate_calls(expr, &env, &mut referenced_funcs)?;
+                let allow_tuple = !is_range_var(name);
+                validate_expr(expr, &env, &mut referenced_funcs, allow_tuple)?;
                 let free = collect_free_vars(expr, &env, &[]);
                 if is_range_var(name) {
-                    ensure_no_unknown_vars(&free, &[])?;
+                    ensure_no_unknown_vars(&free, &["x", "y", "t", "theta"])?;
                     if !free.is_empty() {
                         return Err(Diagnostic::new(
                             DiagnosticKind::RangeMustBeNumber(name.clone()),
@@ -123,6 +126,7 @@ pub fn classify_and_evaluate(program: &Program) -> Result<EvalOutcome, Diagnosti
                         ));
                     }
                     set_range_var(&mut bounds, name, val);
+                    env.expr_vars.remove(name);
                     env.vars.insert(name.clone(), val);
                     continue;
                 }
@@ -153,6 +157,7 @@ pub fn classify_and_evaluate(program: &Program) -> Result<EvalOutcome, Diagnosti
 
                 if free.is_empty() {
                     let val = env.eval_scalar(expr)?;
+                    env.expr_vars.remove(name);
                     env.vars.insert(name.clone(), val);
                     last_scalar = Some(val);
                 } else if free.len() == 1 && free.contains("x") {
@@ -166,12 +171,14 @@ pub fn classify_and_evaluate(program: &Program) -> Result<EvalOutcome, Diagnosti
                         show_label: name != "y",
                         expr: expr.clone(),
                     });
+                    env.vars.remove(name);
                     env.expr_vars.insert(name.clone(), expr.clone());
                 } else if only_xy(&free) {
                     field = Some(Field2DItem {
                         label: format!("{name}(x, y)"),
                         expr: expr.clone(),
                     });
+                    env.vars.remove(name);
                     env.expr_vars.insert(name.clone(), expr.clone());
                 } else {
                     ensure_no_unknown_vars(&free, &["x", "y", "t", "theta"])?;
@@ -182,7 +189,7 @@ pub fn classify_and_evaluate(program: &Program) -> Result<EvalOutcome, Diagnosti
                 }
             }
             Stmt::FuncDef { name, params, expr } => {
-                validate_calls(expr, &env, &mut referenced_funcs)?;
+                validate_expr(expr, &env, &mut referenced_funcs, false)?;
                 let param_refs: Vec<&str> = params.iter().map(String::as_str).collect();
                 let free = collect_free_vars(expr, &env, &param_refs);
                 ensure_no_unknown_vars(&free, &[])?;
@@ -201,8 +208,8 @@ pub fn classify_and_evaluate(program: &Program) -> Result<EvalOutcome, Diagnosti
                 right,
                 source,
             } => {
-                validate_calls(left, &env, &mut referenced_funcs)?;
-                validate_calls(right, &env, &mut referenced_funcs)?;
+                validate_expr(left, &env, &mut referenced_funcs, false)?;
+                validate_expr(right, &env, &mut referenced_funcs, false)?;
                 let mut free = collect_free_vars(left, &env, &[]);
                 free.extend(collect_free_vars(right, &env, &[]));
                 ensure_no_unknown_vars(&free, &["x", "y"])?;
@@ -231,7 +238,7 @@ pub fn classify_and_evaluate(program: &Program) -> Result<EvalOutcome, Diagnosti
                 }
             }
             Stmt::Expr { expr, source } => {
-                validate_calls(expr, &env, &mut referenced_funcs)?;
+                validate_expr(expr, &env, &mut referenced_funcs, true)?;
                 let free = collect_free_vars(expr, &env, &[]);
 
                 if let Expr::Tuple(x_expr, y_expr) = expr {
@@ -463,23 +470,31 @@ fn collect_free_vars_inner(
     }
 }
 
-fn validate_calls(
+fn validate_expr(
     expr: &Expr,
     env: &EvalEnv,
     referenced_funcs: &mut HashSet<String>,
+    allow_top_level_tuple: bool,
 ) -> Result<(), Diagnostic> {
     match expr {
         Expr::Number(_) | Expr::Ident(_) => Ok(()),
         Expr::Unary { expr, .. } | Expr::Factorial(expr) => {
-            validate_calls(expr, env, referenced_funcs)
+            validate_expr(expr, env, referenced_funcs, false)
         }
-        Expr::Binary { left, right, .. } | Expr::Tuple(left, right) => {
-            validate_calls(left, env, referenced_funcs)?;
-            validate_calls(right, env, referenced_funcs)
+        Expr::Binary { left, right, .. } => {
+            validate_expr(left, env, referenced_funcs, false)?;
+            validate_expr(right, env, referenced_funcs, false)
+        }
+        Expr::Tuple(left, right) => {
+            if !allow_top_level_tuple {
+                return Err(Diagnostic::new(DiagnosticKind::TupleInScalar, None));
+            }
+            validate_expr(left, env, referenced_funcs, false)?;
+            validate_expr(right, env, referenced_funcs, false)
         }
         Expr::Call { name, args } => {
             for arg in args {
-                validate_calls(arg, env, referenced_funcs)?;
+                validate_expr(arg, env, referenced_funcs, false)?;
             }
             if let Some(user_fn) = env.funcs.get(name) {
                 if user_fn.params.len() != args.len() {
@@ -495,7 +510,7 @@ fn validate_calls(
                 referenced_funcs.insert(name.clone());
                 Ok(())
             } else if is_builtin_function(name) {
-                Ok(())
+                validate_builtin_arity(name, args.len())
             } else {
                 Err(Diagnostic::new(
                     DiagnosticKind::UnknownFunction(name.clone()),

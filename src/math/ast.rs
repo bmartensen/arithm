@@ -95,7 +95,9 @@ impl fmt::Display for Diagnostic {
                     "Expected a number, variable, function, or opening parenthesis"
                 )
             }
-            DiagnosticKind::RecursionLimit => write!(f, "Evaluation recursion limit exceeded"),
+            DiagnosticKind::RecursionLimit => {
+                write!(f, "Maximum nesting or recursion depth exceeded")
+            }
             DiagnosticKind::UnknownVariable(name) => write!(f, "Unknown variable '{name}'"),
             DiagnosticKind::UnknownFunction(name) => write!(f, "Unknown function '{name}'"),
             DiagnosticKind::WrongArgCount {

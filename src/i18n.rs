@@ -122,7 +122,9 @@ impl Language {
                 DiagnosticKind::ExpectedOperand => {
                     "Expected a number, variable, function, or opening parenthesis".to_owned()
                 }
-                DiagnosticKind::RecursionLimit => "Evaluation recursion limit exceeded".to_owned(),
+                DiagnosticKind::RecursionLimit => {
+                    "Maximum nesting or recursion depth exceeded".to_owned()
+                }
                 DiagnosticKind::UnknownVariable(name) => format!("Unknown variable '{name}'"),
                 DiagnosticKind::UnknownFunction(name) => format!("Unknown function '{name}'"),
                 DiagnosticKind::WrongArgCount {

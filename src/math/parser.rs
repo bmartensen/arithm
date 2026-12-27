@@ -4,12 +4,15 @@ use crate::math::ast::{
 use crate::math::eval::is_builtin_function;
 use crate::math::lexer::{Token, TokenKind, tokenize};
 
+const MAX_PARSE_DEPTH: usize = 128;
+
 pub fn parse_program(input: &str) -> Result<Program, Diagnostic> {
     let tokens = tokenize(input)?;
     let mut parser = Parser {
         input,
         tokens,
         pos: 0,
+        depth: 0,
     };
     parser.parse_program()
 }
@@ -18,9 +21,21 @@ struct Parser<'a> {
     input: &'a str,
     tokens: Vec<Token>,
     pos: usize,
+    depth: usize,
 }
 
 impl<'a> Parser<'a> {
+    fn enter_depth(&mut self, span: Span) -> Result<(), Diagnostic> {
+        self.depth += 1;
+        if self.depth > MAX_PARSE_DEPTH {
+            return Err(Diagnostic::new(DiagnosticKind::RecursionLimit, Some(span)));
+        }
+        Ok(())
+    }
+
+    fn leave_depth(&mut self) {
+        self.depth = self.depth.saturating_sub(1);
+    }
     fn peek(&self) -> &Token {
         &self.tokens[self.pos]
     }
@@ -80,6 +95,18 @@ impl<'a> Parser<'a> {
                 let stmt_end = self.prev_end(stmt_start);
                 let source = self.input[stmt_start..stmt_end].trim().to_owned();
                 self.disambiguate_equals(left, rhs, source)
+            }
+            TokenKind::EqEq => {
+                self.advance();
+                let rhs = self.parse_expr()?;
+                let stmt_end = self.prev_end(stmt_start);
+                let source = self.input[stmt_start..stmt_end].trim().to_owned();
+                Stmt::Relation {
+                    op: CompareOp::Eq,
+                    left,
+                    right: rhs,
+                    source,
+                }
             }
             TokenKind::Lt | TokenKind::Le | TokenKind::Gt | TokenKind::Ge => {
                 let op = match self.advance().kind {
@@ -257,7 +284,7 @@ impl<'a> Parser<'a> {
                     };
                 }
                 // Implicit multiplication: e.g. 2x, 2(x+1), (x+1)(x-1), 2sin(x), pi x
-                TokenKind::Number(_) | TokenKind::Ident(_) | TokenKind::LParen => {
+                TokenKind::Ident(_) | TokenKind::LParen => {
                     let right = self.parse_power()?;
                     left = Expr::Binary {
                         op: BinOp::Mul,
@@ -274,16 +301,22 @@ impl<'a> Parser<'a> {
     fn parse_unary(&mut self) -> Result<Expr, Diagnostic> {
         match self.peek_kind() {
             TokenKind::Plus => {
-                self.advance();
-                let expr = self.parse_unary()?;
+                let span = self.advance().span;
+                self.enter_depth(span)?;
+                let res = self.parse_unary();
+                self.leave_depth();
+                let expr = res?;
                 Ok(Expr::Unary {
                     op: UnaryOp::Pos,
                     expr: Box::new(expr),
                 })
             }
             TokenKind::Minus => {
-                self.advance();
-                let expr = self.parse_unary()?;
+                let span = self.advance().span;
+                self.enter_depth(span)?;
+                let res = self.parse_unary();
+                self.leave_depth();
+                let expr = res?;
                 Ok(Expr::Unary {
                     op: UnaryOp::Neg,
                     expr: Box::new(expr),
@@ -297,8 +330,11 @@ impl<'a> Parser<'a> {
     fn parse_power(&mut self) -> Result<Expr, Diagnostic> {
         let base = self.parse_postfix()?;
         if matches!(self.peek_kind(), TokenKind::Caret) {
-            self.advance();
-            let exponent = self.parse_unary()?;
+            let span = self.advance().span;
+            self.enter_depth(span)?;
+            let res = self.parse_unary();
+            self.leave_depth();
+            let exponent = res?;
             Ok(Expr::Binary {
                 op: BinOp::Pow,
                 left: Box::new(base),
@@ -330,31 +366,36 @@ impl<'a> Parser<'a> {
                 if matches!(self.peek_kind(), TokenKind::LParen) {
                     // Treat `x(x+1)` or `y(y-1)` as implicit multiplication unless `x`/`y` is not
                     // a built-in function — wait: `f(x) = ...` is handled as a call!
-                    if matches!(
-                        name.as_str(),
-                        "x" | "y" | "t" | "theta" | "pi" | "e" | "tau"
-                    ) {
+                    if matches!(name.as_str(), "x" | "y" | "t" | "theta")
+                        || matches!(name.to_ascii_lowercase().as_str(), "pi" | "e" | "tau")
+                    {
                         return Ok(Expr::Ident(name));
                     }
-                    self.advance(); // consume '('
+                    let open_span = self.advance().span; // consume '('
+                    self.enter_depth(open_span)?;
                     let mut args = Vec::new();
-                    if !matches!(self.peek_kind(), TokenKind::RParen) {
-                        loop {
-                            args.push(self.parse_expr()?);
-                            if matches!(self.peek_kind(), TokenKind::Comma) {
-                                self.advance();
-                            } else {
-                                break;
+                    let parse_res = (|| -> Result<(), Diagnostic> {
+                        if !matches!(self.peek_kind(), TokenKind::RParen) {
+                            loop {
+                                args.push(self.parse_expr()?);
+                                if matches!(self.peek_kind(), TokenKind::Comma) {
+                                    self.advance();
+                                } else {
+                                    break;
+                                }
                             }
                         }
-                    }
-                    if !matches!(self.peek_kind(), TokenKind::RParen) {
-                        return Err(Diagnostic::new(
-                            DiagnosticKind::ExpectedClosingParenAfterArgs(name),
-                            Some(self.peek().span),
-                        ));
-                    }
-                    self.advance();
+                        if !matches!(self.peek_kind(), TokenKind::RParen) {
+                            return Err(Diagnostic::new(
+                                DiagnosticKind::ExpectedClosingParenAfterArgs(name.clone()),
+                                Some(self.peek().span),
+                            ));
+                        }
+                        self.advance();
+                        Ok(())
+                    })();
+                    self.leave_depth();
+                    parse_res?;
                     Ok(Expr::Call { name, args })
                 } else {
                     Ok(Expr::Ident(name))
@@ -362,28 +403,33 @@ impl<'a> Parser<'a> {
             }
             TokenKind::LParen => {
                 let open_span = self.advance().span;
-                let first = self.parse_expr()?;
-                if matches!(self.peek_kind(), TokenKind::Comma) {
-                    self.advance();
-                    let second = self.parse_expr()?;
-                    if !matches!(self.peek_kind(), TokenKind::RParen) {
-                        return Err(Diagnostic::new(
-                            DiagnosticKind::ExpectedClosingParenTuple,
-                            Some(self.peek().span),
-                        ));
+                self.enter_depth(open_span)?;
+                let parse_res = (|| -> Result<Expr, Diagnostic> {
+                    let first = self.parse_expr()?;
+                    if matches!(self.peek_kind(), TokenKind::Comma) {
+                        self.advance();
+                        let second = self.parse_expr()?;
+                        if !matches!(self.peek_kind(), TokenKind::RParen) {
+                            return Err(Diagnostic::new(
+                                DiagnosticKind::ExpectedClosingParenTuple,
+                                Some(self.peek().span),
+                            ));
+                        }
+                        self.advance();
+                        Ok(Expr::Tuple(Box::new(first), Box::new(second)))
+                    } else {
+                        if !matches!(self.peek_kind(), TokenKind::RParen) {
+                            return Err(Diagnostic::new(
+                                DiagnosticKind::UnclosedOpeningParen,
+                                Some(open_span),
+                            ));
+                        }
+                        self.advance();
+                        Ok(first)
                     }
-                    self.advance();
-                    Ok(Expr::Tuple(Box::new(first), Box::new(second)))
-                } else {
-                    if !matches!(self.peek_kind(), TokenKind::RParen) {
-                        return Err(Diagnostic::new(
-                            DiagnosticKind::UnclosedOpeningParen,
-                            Some(open_span),
-                        ));
-                    }
-                    self.advance();
-                    Ok(first)
-                }
+                })();
+                self.leave_depth();
+                parse_res
             }
             _ => Err(Diagnostic::new(
                 DiagnosticKind::ExpectedOperand,
