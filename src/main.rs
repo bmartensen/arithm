@@ -4,12 +4,11 @@ use std::sync::Arc;
 
 use arithm::app::ArithmApp;
 use arithm::storage::load_settings;
+use arithm::theme::APP_ICON_ICO;
 use arithm::window::{
     MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, query_monitors_and_scale, resolve_viewport,
 };
 use eframe::egui::{IconData, ViewportBuilder};
-
-const APP_ICON_ICO: &[u8] = include_bytes!("../media/Arithm.ico");
 
 fn load_window_icon() -> Option<Arc<IconData>> {
     let img = image::load_from_memory_with_format(APP_ICON_ICO, image::ImageFormat::Ico).ok()?;

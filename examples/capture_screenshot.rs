@@ -4,7 +4,7 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 
-use arithm::app::ArithmApp;
+use arithm::app::{ArithmApp, InfoTab};
 use arithm::i18n::LanguagePreference;
 use arithm::storage::ThemePreference;
 use eframe::egui::{self, ViewportBuilder};
@@ -75,6 +75,7 @@ fn main() -> eframe::Result {
     let show_drawer = args.get(5).map(String::as_str).unwrap_or("true") == "true";
     let width: f32 = args.get(6).and_then(|s| s.parse().ok()).unwrap_or(760.0);
     let height: f32 = args.get(7).and_then(|s| s.parse().ok()).unwrap_or(500.0);
+    let info_mode = args.get(8).map(String::as_str);
 
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
@@ -89,6 +90,13 @@ fn main() -> eframe::Result {
         Box::new(move |cc| {
             let mut app = ArithmApp::new(cc);
             app.configure_demo_state(&cc.egui_ctx, &expr, show_drawer, theme, lang);
+            match info_mode {
+                Some("syntax") => app.open_info_tab(InfoTab::Syntax),
+                Some("about") => app.open_info_tab(InfoTab::About),
+                Some("licenses") => app.open_info_tab(InfoTab::Licenses),
+                Some("license-texts") => app.open_license_texts(Some(0)),
+                _ => {}
+            }
             Ok(Box::new(CaptureWrapper {
                 inner: app,
                 output: out,
