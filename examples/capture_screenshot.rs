@@ -7,6 +7,7 @@ use std::sync::{
 use arithm::app::{ArithmApp, InfoTab};
 use arithm::i18n::LanguagePreference;
 use arithm::storage::ThemePreference;
+use arithm::window::windows_wgpu_configuration;
 use eframe::egui::{self, ViewportBuilder};
 
 struct CaptureWrapper {
@@ -81,6 +82,7 @@ fn main() -> eframe::Result {
         viewport: ViewportBuilder::default()
             .with_title("Arithm")
             .with_inner_size([width, height]),
+        wgpu_options: windows_wgpu_configuration(),
         ..Default::default()
     };
 

@@ -7,6 +7,7 @@ use arithm::storage::load_settings;
 use arithm::theme::APP_ICON_ICO;
 use arithm::window::{
     MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, query_monitors_and_scale, resolve_viewport,
+    windows_wgpu_configuration,
 };
 use eframe::egui::{IconData, ViewportBuilder};
 
@@ -39,6 +40,7 @@ fn main() -> eframe::Result {
 
     let options = eframe::NativeOptions {
         viewport,
+        wgpu_options: windows_wgpu_configuration(),
         ..Default::default()
     };
 

@@ -81,6 +81,12 @@ pub struct ArithmApp {
     last_dark_mode: Option<bool>,
     /// Tracks whether the viewport should reset to computed initial bounds on the next plot frame.
     pending_bounds_reset: bool,
+    /// Deferred bounds applied after a plot-area resize to keep square-aspect scale invariant.
+    pending_resize_bounds: Option<PlotBounds>,
+    /// Last inner plot canvas size (excluding axis labels) to detect window/sidebar resizes.
+    last_plot_frame_size: Option<Vec2>,
+    /// Invariant minimum bounding span (`min(width, height)`) for 1:1 aspect-ratio plots across resizes.
+    square_min_span: Option<f64>,
     /// Last observed plot bounds `(x_min, x_max, y_min, y_max)` for status line and 2D field evaluation.
     visible_bounds: [f64; 4],
     /// Last time the viewport bounds changed, used to refine 2D field/implicit grids once panning stops.
@@ -126,6 +132,9 @@ impl ArithmApp {
             app_icon_texture: None,
             last_dark_mode: Some(dark_mode),
             pending_bounds_reset: true,
+            pending_resize_bounds: None,
+            last_plot_frame_size: None,
+            square_min_span: None,
             visible_bounds,
             bounds_changed_at: Instant::now(),
             last_plot_rect: None,
@@ -745,6 +754,8 @@ impl ArithmApp {
             let mut plot = Plot::new("arithm_plot")
                 .x_axis_label("x")
                 .y_axis_label("y")
+                .auto_bounds([false, false])
+                .allow_double_click_reset(false)
                 .allow_drag(true)
                 .allow_zoom(true)
                 .allow_scroll(true)
@@ -778,23 +789,46 @@ impl ArithmApp {
                 plot = plot.height((ui.available_height() - 26.0).max(120.0));
             }
 
-            let initial_bounds = if self.pending_bounds_reset {
-                Some(match &scene_opt {
+            let was_reset = self.pending_bounds_reset;
+            let bounds_to_apply = if was_reset {
+                self.pending_resize_bounds = None;
+                let base = match &scene_opt {
                     Some(scene) => self.compute_initial_bounds(scene),
                     None => PlotBounds::from_min_max(
                         [self.settings.default_x_min, -1.0],
                         [self.settings.default_x_max, 1.0],
                     ),
-                })
+                };
+                if square_aspect {
+                    let min_span = base.width().min(base.height()).max(1e-9);
+                    self.square_min_span = Some(min_span);
+                    if let Some(frame_sz) = self.last_plot_frame_size
+                        && frame_sz.x > 1.0
+                        && frame_sz.y > 1.0
+                    {
+                        let c = base.center();
+                        Some(fit_square_bounds(
+                            [c.x, c.y],
+                            min_span,
+                            f64::from(frame_sz.x),
+                            f64::from(frame_sz.y),
+                        ))
+                    } else {
+                        Some(base)
+                    }
+                } else {
+                    self.square_min_span = None;
+                    Some(base)
+                }
             } else {
-                None
+                self.pending_resize_bounds.take()
             };
 
             let mut observed_bounds = self.visible_bounds;
             let mut needs_refine_repaint = false;
 
             let plot_resp = plot.show(ui, |plot_ui| {
-                if let Some(bounds) = initial_bounds {
+                if let Some(bounds) = bounds_to_apply {
                     plot_ui.set_plot_bounds(bounds);
                 }
 
@@ -1027,8 +1061,57 @@ impl ArithmApp {
                 }
             });
 
+            let actual_bounds = *plot_resp.transform.bounds();
+            let actual_arr = [
+                actual_bounds.min()[0],
+                actual_bounds.max()[0],
+                actual_bounds.min()[1],
+                actual_bounds.max()[1],
+            ];
+            let frame_size = plot_resp.transform.frame().size();
+            let frame_resized = self.last_plot_frame_size.is_some_and(|prev| {
+                (prev.x - frame_size.x).abs() > 0.5 || (prev.y - frame_size.y).abs() > 0.5
+            });
+            if frame_size.x > 1.0 && frame_size.y > 1.0 {
+                self.last_plot_frame_size = Some(frame_size);
+            }
+
+            if square_aspect && frame_size.x > 1.0 && frame_size.y > 1.0 {
+                if frame_resized || was_reset {
+                    let min_span = *self.square_min_span.get_or_insert_with(|| {
+                        actual_bounds.width().min(actual_bounds.height()).max(1e-9)
+                    });
+                    let c = actual_bounds.center();
+                    let target = fit_square_bounds(
+                        [c.x, c.y],
+                        min_span,
+                        f64::from(frame_size.x),
+                        f64::from(frame_size.y),
+                    );
+                    let target_arr = [
+                        target.min()[0],
+                        target.max()[0],
+                        target.min()[1],
+                        target.max()[1],
+                    ];
+                    if bounds_differ(actual_arr, target_arr) {
+                        self.pending_resize_bounds = Some(target);
+                        ui.ctx().request_repaint();
+                    }
+                } else {
+                    self.square_min_span =
+                        Some(actual_bounds.width().min(actual_bounds.height()).max(1e-9));
+                }
+            } else if !square_aspect {
+                self.square_min_span = None;
+                self.pending_resize_bounds = None;
+            }
+
             self.pending_bounds_reset = plot_resp.response.double_clicked();
-            self.visible_bounds = observed_bounds;
+            self.visible_bounds = actual_arr;
+            if bounds_differ(observed_bounds, actual_arr) {
+                self.bounds_changed_at = Instant::now();
+            }
             if needs_refine_repaint {
                 ui.ctx()
                     .request_repaint_after(std::time::Duration::from_millis(130));
@@ -1945,6 +2028,21 @@ fn format_compact(v: f64) -> String {
     s.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
 
+fn fit_square_bounds(center: [f64; 2], min_span: f64, frame_w: f64, frame_h: f64) -> PlotBounds {
+    let span = min_span.max(1e-9);
+    let w = frame_w.max(1.0);
+    let h = frame_h.max(1.0);
+    let (bw, bh) = if w >= h {
+        (span * (w / h), span)
+    } else {
+        (span, span * (h / w))
+    };
+    PlotBounds::from_min_max(
+        [center[0] - bw * 0.5, center[1] - bh * 0.5],
+        [center[0] + bw * 0.5, center[1] + bh * 0.5],
+    )
+}
+
 fn bounds_differ(a: [f64; 4], b: [f64; 4]) -> bool {
     let eps = ((a[1] - a[0]).abs() + (a[3] - a[2]).abs()).max(1e-6) * 1e-4;
     (0..4).any(|i| (a[i] - b[i]).abs() > eps)
@@ -1998,4 +2096,48 @@ fn copy_cropped_image_to_clipboard(image: &ColorImage, rect: Rect, ppp: f32) -> 
             bytes: std::borrow::Cow::Owned(bytes),
         })
         .is_ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn square_aspect_resize_is_reversible_without_scale_ratcheting() {
+        let initial_min_span = 2.3;
+        let orig_w = 480.0;
+        let orig_h = 360.0;
+        let orig = fit_square_bounds([0.0, 0.0], initial_min_span, orig_w, orig_h);
+
+        // Simulate repeated diagonal resizing across wide, tall, large and small viewports.
+        let sizes = [
+            (720.0, 380.0),
+            (420.0, 620.0),
+            (1100.0, 680.0),
+            (320.0, 480.0),
+            (960.0, 540.0),
+            (500.0, 500.0),
+            (orig_w, orig_h),
+        ];
+        let mut cur = orig;
+        for (w, h) in sizes {
+            let c = cur.center();
+            let span = cur.width().min(cur.height());
+            assert!(
+                (span - initial_min_span).abs() < 1e-12,
+                "minimum span drifted to {span}"
+            );
+            cur = fit_square_bounds([c.x, c.y], span, w, h);
+            let data_aspect = (cur.width() / w) / (cur.height() / h);
+            assert!(
+                (data_aspect - 1.0).abs() < 1e-12,
+                "1:1 data aspect violated: {data_aspect}"
+            );
+        }
+
+        assert!((cur.min()[0] - orig.min()[0]).abs() < 1e-12);
+        assert!((cur.max()[0] - orig.max()[0]).abs() < 1e-12);
+        assert!((cur.min()[1] - orig.min()[1]).abs() < 1e-12);
+        assert!((cur.max()[1] - orig.max()[1]).abs() < 1e-12);
+    }
 }
