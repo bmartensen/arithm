@@ -20,8 +20,8 @@ param(
     [string]$Language = 'en',
     [int]$CanvasWidth = 1200,
     [int]$CanvasHeight = 675,
-    [int]$ClientWidth = 860,
-    [int]$ClientHeight = 540
+    [int]$ClientWidth = 740,
+    [int]$ClientHeight = 500
 )
 
 $ErrorActionPreference = 'Stop'
@@ -142,7 +142,7 @@ if (-not $ClientImage) {
     $workDir = Join-Path $root '.work'
     New-Item -ItemType Directory -Force -Path $workDir | Out-Null
     $tempClientPath = Join-Path $workDir 'readme-client.png'
-    & cargo run --example capture_screenshot -- $tempClientPath $Expression $Theme $Language 'true' $ClientWidth $ClientHeight
+    & cargo run --example capture_screenshot -- $tempClientPath $Expression $Theme $Language $ClientWidth $ClientHeight
     if ($LASTEXITCODE -ne 0) {
         throw "capture_screenshot failed ($LASTEXITCODE)."
     }

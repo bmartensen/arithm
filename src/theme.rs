@@ -426,8 +426,7 @@ pub fn disclosure_row(ui: &mut Ui, title: &str, open: bool, dark_mode: bool) -> 
 
 #[derive(Debug, Clone, Copy)]
 pub enum VectorIcon {
-    SidebarRight,
-    Info,
+    Settings,
     Copy,
     ResetView,
     Close,
@@ -513,16 +512,29 @@ pub fn icon_button(
         let c = rect.center();
         let stroke = Stroke::new(1.5, fg);
         match icon {
-            VectorIcon::SidebarRight => {
-                let r = Rect::from_center_size(c, vec2(14.0, 12.0));
-                painter.rect_stroke(r, CornerRadius::same(2), stroke, StrokeKind::Middle);
-                let split_x = r.right() - 4.5;
-                painter.line_segment([pos2(split_x, r.top()), pos2(split_x, r.bottom())], stroke);
-            }
-            VectorIcon::Info => {
-                painter.circle_stroke(c, 7.0, stroke);
-                painter.circle_filled(pos2(c.x, c.y - 3.2), 1.05, fg);
-                painter.line_segment([pos2(c.x, c.y - 0.8), pos2(c.x, c.y + 3.8)], stroke);
+            VectorIcon::Settings => {
+                let teeth = 6usize;
+                let r_valley = 4.6_f32;
+                let r_tip = 6.7_f32;
+                let tooth_base_half = 0.23_f32;
+                let tooth_tip_half = 0.14_f32;
+                let step = std::f32::consts::TAU / teeth as f32;
+                let mut pts = Vec::with_capacity(teeth * 5);
+                for i in 0..teeth {
+                    let a = -std::f32::consts::FRAC_PI_2 + i as f32 * step;
+                    for (ang, r) in [
+                        (a - tooth_base_half, r_valley),
+                        (a - tooth_tip_half, r_tip),
+                        (a + tooth_tip_half, r_tip),
+                        (a + tooth_base_half, r_valley),
+                        (a + step * 0.5, r_valley),
+                    ] {
+                        pts.push(pos2(c.x + r * ang.cos(), c.y + r * ang.sin()));
+                    }
+                }
+                let gear_stroke = Stroke::new(1.4, fg);
+                painter.add(egui::Shape::closed_line(pts, gear_stroke));
+                painter.circle_stroke(c, 2.1, gear_stroke);
             }
             VectorIcon::Copy => {
                 let back = Rect::from_min_size(pos2(c.x - 6.0, c.y - 6.5), vec2(8.5, 10.0));

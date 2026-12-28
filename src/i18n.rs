@@ -51,12 +51,6 @@ pub enum ExampleKind {
     Implicit,
 }
 
-pub struct ExampleEntry {
-    pub label: &'static str,
-    pub expression: &'static str,
-    pub kind: ExampleKind,
-}
-
 pub struct SyntaxEntry {
     pub expression: &'static str,
     pub try_expr: &'static str,
@@ -86,17 +80,15 @@ pub struct Strings {
     pub copy_plot: &'static str,
     pub copied: &'static str,
     pub reset_view: &'static str,
-    pub toggle_panel: &'static str,
-    pub info_button: &'static str,
-    pub examples_heading: &'static str,
+    pub settings_button: &'static str,
     pub theme_label: &'static str,
     pub theme_system: &'static str,
     pub theme_light: &'static str,
     pub theme_dark: &'static str,
     pub language_label: &'static str,
     pub language_system: &'static str,
-    pub info_title: &'static str,
     pub tab_syntax: &'static str,
+    pub tab_settings: &'static str,
     pub tab_about: &'static str,
     pub tab_licenses: &'static str,
     pub syntax_functions_heading: &'static str,
@@ -125,7 +117,6 @@ pub struct Strings {
     pub syntax_sections: &'static [SyntaxSection],
     pub function_groups: &'static [FunctionGroup],
     pub shortcuts: &'static [ShortcutEntry],
-    pub examples: &'static [ExampleEntry],
 }
 
 impl Language {
@@ -275,17 +266,15 @@ pub const EN: Strings = Strings {
     copy_plot: "Copy plot (Ctrl+Shift+C)",
     copied: "Copied",
     reset_view: "Reset view",
-    toggle_panel: "Examples & appearance",
-    info_button: "Info & syntax (F1)",
-    examples_heading: "Examples",
+    settings_button: "Syntax & settings (F1)",
     theme_label: "Theme",
     theme_system: "System",
     theme_light: "Light",
     theme_dark: "Dark",
     language_label: "Language",
     language_system: "System",
-    info_title: "About Arithm",
     tab_syntax: "Syntax",
+    tab_settings: "Settings",
     tab_about: "About",
     tab_licenses: "Licenses",
     syntax_functions_heading: "Functions",
@@ -322,6 +311,12 @@ pub const EN: Strings = Strings {
                     kind: Some(ExampleKind::Scalar),
                 },
                 SyntaxEntry {
+                    expression: "(1 + sqrt(5)) / 2",
+                    try_expr: "(1 + sqrt(5)) / 2",
+                    description: "Golden ratio",
+                    kind: Some(ExampleKind::Scalar),
+                },
+                SyntaxEntry {
                     expression: "2x, 2sin(x)",
                     try_expr: "2sin(x)",
                     description: "Implicit multiplication",
@@ -351,14 +346,20 @@ pub const EN: Strings = Strings {
                     kind: Some(ExampleKind::Curve1D),
                 },
                 SyntaxEntry {
+                    expression: "exp(-0.2*x^2) * cos(4x)",
+                    try_expr: "exp(-0.2*x^2) * cos(4x)",
+                    description: "Damped wave",
+                    kind: Some(ExampleKind::Curve1D),
+                },
+                SyntaxEntry {
                     expression: "x_min = 0; x_max = 10",
                     try_expr: "x_min = 0; x_max = 10; sin(x)",
                     description: "Custom plot bounds",
                     kind: None,
                 },
                 SyntaxEntry {
-                    expression: "(cos(t), sin(t))",
-                    try_expr: "(cos(t), sin(t))",
+                    expression: "(sin(3t), sin(2t))",
+                    try_expr: "(sin(3t), sin(2t))",
                     description: "Parametric curve in t",
                     kind: Some(ExampleKind::ParametricPolar),
                 },
@@ -411,11 +412,11 @@ pub const EN: Strings = Strings {
     shortcuts: &[
         ShortcutEntry {
             shortcut: "F1",
-            description: "Toggle info & syntax",
+            description: "Open syntax & settings",
         },
         ShortcutEntry {
             shortcut: "Esc",
-            description: "Close dialog or panel",
+            description: "Close dialog",
         },
         ShortcutEntry {
             shortcut: "Ctrl+Shift+C",
@@ -424,53 +425,6 @@ pub const EN: Strings = Strings {
         ShortcutEntry {
             shortcut: "Double-click",
             description: "Reset plot view",
-        },
-    ],
-    examples: &[
-        ExampleEntry {
-            label: "Golden ratio",
-            expression: "(1 + sqrt(5)) / 2",
-            kind: ExampleKind::Scalar,
-        },
-        ExampleEntry {
-            label: "sin & cos",
-            expression: "g := sin(x); h := cos(x)",
-            kind: ExampleKind::Curve1D,
-        },
-        ExampleEntry {
-            label: "Damped wave",
-            expression: "exp(-0.2*x^2) * cos(4x)",
-            kind: ExampleKind::Curve1D,
-        },
-        ExampleEntry {
-            label: "tan(x)",
-            expression: "tan(x)",
-            kind: ExampleKind::Curve1D,
-        },
-        ExampleEntry {
-            label: "Lissajous",
-            expression: "(sin(3t), sin(2t))",
-            kind: ExampleKind::ParametricPolar,
-        },
-        ExampleEntry {
-            label: "Cardioid",
-            expression: "r = 1 + cos(theta)",
-            kind: ExampleKind::ParametricPolar,
-        },
-        ExampleEntry {
-            label: "2D wave field",
-            expression: "sin(x) * cos(y)",
-            kind: ExampleKind::Field2D,
-        },
-        ExampleEntry {
-            label: "Unit circle",
-            expression: "x^2 + y^2 = 1",
-            kind: ExampleKind::Implicit,
-        },
-        ExampleEntry {
-            label: "Disk region",
-            expression: "x^2 + y^2 <= 4",
-            kind: ExampleKind::Implicit,
         },
     ],
 };
@@ -482,17 +436,15 @@ pub const DE: Strings = Strings {
     copy_plot: "Grafik kopieren (Strg+Umschalt+C)",
     copied: "Kopiert",
     reset_view: "Ansicht zurücksetzen",
-    toggle_panel: "Beispiele & Darstellung",
-    info_button: "Info & Syntax (F1)",
-    examples_heading: "Beispiele",
+    settings_button: "Syntax & Einstellungen (F1)",
     theme_label: "Design",
     theme_system: "System",
     theme_light: "Hell",
     theme_dark: "Dunkel",
     language_label: "Sprache",
     language_system: "System",
-    info_title: "Über Arithm",
     tab_syntax: "Syntax",
+    tab_settings: "Einstellungen",
     tab_about: "Über",
     tab_licenses: "Lizenzen",
     syntax_functions_heading: "Funktionen",
@@ -529,6 +481,12 @@ pub const DE: Strings = Strings {
                     kind: Some(ExampleKind::Scalar),
                 },
                 SyntaxEntry {
+                    expression: "(1 + sqrt(5)) / 2",
+                    try_expr: "(1 + sqrt(5)) / 2",
+                    description: "Goldener Schnitt",
+                    kind: Some(ExampleKind::Scalar),
+                },
+                SyntaxEntry {
                     expression: "2x, 2sin(x)",
                     try_expr: "2sin(x)",
                     description: "Implizite Multiplikation",
@@ -558,14 +516,20 @@ pub const DE: Strings = Strings {
                     kind: Some(ExampleKind::Curve1D),
                 },
                 SyntaxEntry {
+                    expression: "exp(-0.2*x^2) * cos(4x)",
+                    try_expr: "exp(-0.2*x^2) * cos(4x)",
+                    description: "Gedämpfte Welle",
+                    kind: Some(ExampleKind::Curve1D),
+                },
+                SyntaxEntry {
                     expression: "x_min = 0; x_max = 10",
                     try_expr: "x_min = 0; x_max = 10; sin(x)",
                     description: "Eigene Achsenbereiche",
                     kind: None,
                 },
                 SyntaxEntry {
-                    expression: "(cos(t), sin(t))",
-                    try_expr: "(cos(t), sin(t))",
+                    expression: "(sin(3t), sin(2t))",
+                    try_expr: "(sin(3t), sin(2t))",
                     description: "Parametrische Kurve in t",
                     kind: Some(ExampleKind::ParametricPolar),
                 },
@@ -618,11 +582,11 @@ pub const DE: Strings = Strings {
     shortcuts: &[
         ShortcutEntry {
             shortcut: "F1",
-            description: "Info & Syntax öffnen",
+            description: "Syntax & Einstellungen öffnen",
         },
         ShortcutEntry {
             shortcut: "Esc",
-            description: "Dialog oder Leiste schließen",
+            description: "Dialog schließen",
         },
         ShortcutEntry {
             shortcut: "Strg+Umschalt+C",
@@ -631,53 +595,6 @@ pub const DE: Strings = Strings {
         ShortcutEntry {
             shortcut: "Doppelklick",
             description: "Ansicht zurücksetzen",
-        },
-    ],
-    examples: &[
-        ExampleEntry {
-            label: "Goldener Schnitt",
-            expression: "(1 + sqrt(5)) / 2",
-            kind: ExampleKind::Scalar,
-        },
-        ExampleEntry {
-            label: "sin & cos",
-            expression: "g := sin(x); h := cos(x)",
-            kind: ExampleKind::Curve1D,
-        },
-        ExampleEntry {
-            label: "Gedämpfte Welle",
-            expression: "exp(-0.2*x^2) * cos(4x)",
-            kind: ExampleKind::Curve1D,
-        },
-        ExampleEntry {
-            label: "tan(x)",
-            expression: "tan(x)",
-            kind: ExampleKind::Curve1D,
-        },
-        ExampleEntry {
-            label: "Lissajous",
-            expression: "(sin(3t), sin(2t))",
-            kind: ExampleKind::ParametricPolar,
-        },
-        ExampleEntry {
-            label: "Kardioide",
-            expression: "r = 1 + cos(theta)",
-            kind: ExampleKind::ParametricPolar,
-        },
-        ExampleEntry {
-            label: "2D-Wellenfeld",
-            expression: "sin(x) * cos(y)",
-            kind: ExampleKind::Field2D,
-        },
-        ExampleEntry {
-            label: "Einheitskreis",
-            expression: "x^2 + y^2 = 1",
-            kind: ExampleKind::Implicit,
-        },
-        ExampleEntry {
-            label: "Kreisfläche",
-            expression: "x^2 + y^2 <= 4",
-            kind: ExampleKind::Implicit,
         },
     ],
 };
@@ -691,7 +608,6 @@ mod tests {
         assert_eq!(EN.syntax_sections.len(), DE.syntax_sections.len());
         assert_eq!(EN.function_groups.len(), DE.function_groups.len());
         assert_eq!(EN.shortcuts.len(), DE.shortcuts.len());
-        assert_eq!(EN.examples.len(), DE.examples.len());
 
         for (en_sec, de_sec) in EN.syntax_sections.iter().zip(DE.syntax_sections.iter()) {
             assert!(!en_sec.heading.is_empty() && !de_sec.heading.is_empty());
@@ -715,12 +631,6 @@ mod tests {
         for (en, de) in EN.shortcuts.iter().zip(DE.shortcuts.iter()) {
             assert!(!en.shortcut.is_empty() && !de.shortcut.is_empty());
             assert!(!en.description.is_empty() && !de.description.is_empty());
-        }
-        for (en, de) in EN.examples.iter().zip(DE.examples.iter()) {
-            assert_eq!(en.expression, de.expression);
-            assert_eq!(en.kind, de.kind);
-            assert!(!en.label.is_empty());
-            assert!(!de.label.is_empty());
         }
         assert!(!EN.empty_output.is_empty() && !DE.empty_output.is_empty());
         assert!(!EN.about_summary.is_empty() && !DE.about_summary.is_empty());
