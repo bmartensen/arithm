@@ -38,6 +38,12 @@ To regenerate `media/Arithm.ico` and MSIX Store logo and tile PNG assets from `m
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\generate_msix_assets.ps1
 ```
 
+To regenerate the framed README screenshot (`media/Arithm.png`):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\generate_readme_screenshot.ps1
+```
+
 To regenerate the complete third-party license inventory (`licenses/THIRD_PARTY_NOTICES.md`) from `Cargo.toml` / `Cargo.lock` after dependency updates:
 
 ```powershell
