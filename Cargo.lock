@@ -203,7 +203,7 @@ dependencies = [
 
 [[package]]
 name = "arithm"
-version = "2.0.5"
+version = "2.1.0"
 dependencies = [
  "arboard",
  "eframe",

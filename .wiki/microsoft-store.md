@@ -45,7 +45,7 @@ IARC questionnaire, app category Utility. All content questions answered "No" (o
 
 ## Packages
 
-Unsigned Store MSIX package `.work/Arithm-2.0.5.msix` (Windows 10/11 x64, `Windows.Desktop` MinVersion `10.0.17763.0`), built via `.\tools\build_msix.ps1` as documented in [development](development.md). Partner Center signs the package on submission.
+Unsigned Store MSIX package `.work/Arithm-2.1.0.msix` (Windows 10/11 x64, `Windows.Desktop` MinVersion `10.0.17763.0`), built via `.\tools\build_msix.ps1` as documented in [development](development.md). Partner Center signs the package on submission.
 
 ## Store listing en-US
 
@@ -59,7 +59,7 @@ Unsigned Store MSIX package `.work/Arithm-2.0.5.msix` (Windows 10/11 x64, `Windo
 >
 > Pan and zoom the plot, read coordinates and field values at the cursor, and copy results or plots to the clipboard. Arithm works offline without accounts or telemetry.
 
-**What's new in this version:** Minor bug fixes and UI improvements
+**What's new in this version:** Redesigned Syntax, About and Licenses dialog with clickable examples and searchable license view, plus smoother window resizing and UI improvements.
 
 **Product features:**
 
@@ -70,9 +70,9 @@ Unsigned Store MSIX package `.work/Arithm-2.0.5.msix` (Windows 10/11 x64, `Windo
 
 **Screenshots** (`media/screenshots/en-US/`, 1280×720, in this order, with captions):
 
-1. `01-curves.png`: Two 2D curves (`g := sin(x); h := cos(x)`) with examples sidebar
-2. `02-field-2d.png`: 2D scalar field (`sin(x) * cos(y)`) with contour lines
-3. `03-implicit-2d.png`: Implicit 2D curve and region (`x^2 + y^2 <= 4; x^2 + y^2 = 1`)
+1. `01-curves.png`: Damped wave with Gaussian envelope
+2. `02-field-2d.png`: Two-source 2D wave interference field with contour lines
+3. `03-implicit-2d.png`: Implicit 2D curve and region
 
 **Store logos:** `media/store-logos/` (`poster-720x1080.png`, `boxart-1080x1080.png`, `tile-300x300.png`, `tile-150x150.png`, `tile-71x71.png`), generated from `media/Arithm.svg` via `tools/generate_msix_assets.ps1`.
 
@@ -100,7 +100,7 @@ Unsigned Store MSIX package `.work/Arithm-2.0.5.msix` (Windows 10/11 x64, `Windo
 >
 > Verschiebe und zoome die Ansicht, lies Koordinaten und Feldwerte am Mauszeiger ab und kopiere Ergebnisse oder Grafiken in die Zwischenablage. Arithm arbeitet offline ohne Konto und ohne Telemetrie.
 
-**What's new in this version:** Kleinere Fehlerbehebungen und Oberflächenverbesserungen
+**What's new in this version:** Überarbeiteter Syntax-, Über- und Lizenzen-Dialog mit anklickbaren Beispielen und durchsuchbarer Lizenzansicht sowie stabilere Fenster-Skalierung und Oberflächenverbesserungen.
 
 **Product features:**
 
@@ -111,9 +111,9 @@ Unsigned Store MSIX package `.work/Arithm-2.0.5.msix` (Windows 10/11 x64, `Windo
 
 **Screenshots** (`media/screenshots/de-DE/`, 1280×720, in dieser Reihenfolge, mit Bildunterschriften):
 
-1. `01-kurven.png`: Zwei 2D-Kurven (`g := sin(x); h := cos(x)`) mit Beispielen in der Seitenleiste
-2. `02-skalarfeld-2d.png`: 2D-Skalarfeld (`sin(x) * cos(y)`) mit Konturlinien
-3. `03-implizit-2d.png`: Implizite 2D-Kurve und Fläche (`x^2 + y^2 <= 4; x^2 + y^2 = 1`)
+1. `01-kurven.png`: Gedämpfte Welle mit Gauß-Hüllkurve
+2. `02-skalarfeld-2d.png`: 2D-Welleninterferenzfeld zweier Quellen mit Konturlinien
+3. `03-implizit-2d.png`: Implizite 2D-Kurve und Fläche
 
 **Store logos:** `media/store-logos/` (`poster-720x1080.png`, `boxart-1080x1080.png`, `tile-300x300.png`, `tile-150x150.png`, `tile-71x71.png`), erzeugt aus `media/Arithm.svg` mit `tools/generate_msix_assets.ps1`.
 

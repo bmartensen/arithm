@@ -215,6 +215,38 @@ pub fn query_monitors_and_scale() -> (Vec<MonitorWorkArea>, f32) {
     (Vec::new(), 1.0)
 }
 
+/// Configure `wgpu` for reliable Windows 10/11 live resizing (including hybrid-GPU laptops
+/// and headless/VM WARP environments): use native DirectX 12, prefer the display-attached
+/// integrated GPU (`LowPower`), use low-latency surface queueing, and recover cleanly from
+/// `Outdated` or `Timeout` swapchain states.
+pub fn windows_wgpu_configuration() -> eframe::WgpuConfiguration {
+    use std::sync::Arc;
+
+    use eframe::egui_wgpu::{SurfaceConfig, SurfaceErrorAction, WgpuSetup, WgpuSetupCreateNew};
+    use eframe::wgpu;
+
+    let mut create_new = WgpuSetupCreateNew::without_display_handle();
+    if cfg!(target_os = "windows") {
+        create_new.instance_descriptor.backends =
+            wgpu::Backends::from_env().unwrap_or(wgpu::Backends::DX12);
+    }
+    create_new.power_preference =
+        wgpu::PowerPreference::from_env().unwrap_or(wgpu::PowerPreference::LowPower);
+
+    eframe::WgpuConfiguration {
+        surface: SurfaceConfig::LOW_LATENCY,
+        wgpu_setup: WgpuSetup::CreateNew(create_new),
+        on_surface_status: Arc::new(|status| match status {
+            wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Timeout => {
+                SurfaceErrorAction::Reconfigure
+            }
+            wgpu::CurrentSurfaceTexture::Lost => SurfaceErrorAction::RecreateSurface,
+            wgpu::CurrentSurfaceTexture::Occluded => SurfaceErrorAction::SkipFrame,
+            _ => SurfaceErrorAction::SkipFrame,
+        }),
+    }
+}
+
 /// Extract a Win32 HWND (as `isize`) from a `raw_window_handle::HasWindowHandle` implementor.
 #[cfg(target_os = "windows")]
 pub fn win32_hwnd(provider: &impl raw_window_handle::HasWindowHandle) -> Option<isize> {

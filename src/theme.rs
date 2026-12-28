@@ -9,6 +9,9 @@ use eframe::egui::{
 use crate::i18n::ExampleKind;
 use crate::storage::ThemePreference;
 
+/// Embedded application icon shared between the Win32 window titlebar and the About dialog.
+pub const APP_ICON_ICO: &[u8] = include_bytes!("../media/Arithm.ico");
+
 /// Harmonious color palette inspired by Arithm 1.x (blue & green first, then calm accents).
 pub const CURVE_PALETTE_LIGHT: [Color32; 6] = [
     Color32::from_rgb(0, 134, 214),  // Arithm blue
@@ -133,6 +136,14 @@ pub fn apply_theme(ctx: &egui::Context, dark_mode: bool) {
         v.widgets.hovered.bg_fill = Color32::from_rgb(54, 60, 72);
         v.widgets.hovered.bg_stroke = Stroke::new(1.0, Color32::from_rgb(88, 96, 114));
         v.widgets.active.bg_fill = Color32::from_rgb(64, 72, 86);
+        v.hyperlink_color = Color32::from_rgb(96, 190, 255);
+        v.window_stroke = Stroke::new(1.0, Color32::from_rgb(58, 64, 76));
+        v.popup_shadow = egui::epaint::Shadow {
+            offset: [0, 4],
+            blur: 14,
+            spread: 0,
+            color: Color32::from_black_alpha(90),
+        };
         v
     } else {
         let mut v = Visuals::light();
@@ -150,11 +161,19 @@ pub fn apply_theme(ctx: &egui::Context, dark_mode: bool) {
         v.widgets.hovered.bg_fill = Color32::from_rgb(234, 239, 247);
         v.widgets.hovered.bg_stroke = Stroke::new(1.0, Color32::from_rgb(188, 198, 214));
         v.widgets.active.bg_fill = Color32::from_rgb(222, 230, 242);
+        v.hyperlink_color = Color32::from_rgb(0, 114, 198);
+        v.window_stroke = Stroke::new(1.0, Color32::from_rgb(218, 224, 234));
+        v.popup_shadow = egui::epaint::Shadow {
+            offset: [0, 4],
+            blur: 14,
+            spread: 0,
+            color: Color32::from_black_alpha(28),
+        };
         v
     };
 
     let radius = CornerRadius::same(8);
-    visuals.window_corner_radius = CornerRadius::same(12);
+    visuals.window_corner_radius = CornerRadius::same(10);
     visuals.widgets.noninteractive.corner_radius = radius;
     visuals.widgets.inactive.corner_radius = radius;
     visuals.widgets.hovered.corner_radius = radius;
@@ -164,6 +183,7 @@ pub fn apply_theme(ctx: &egui::Context, dark_mode: bool) {
     style.visuals = visuals;
     style.spacing.item_spacing = vec2(8.0, 6.0);
     style.spacing.button_padding = vec2(10.0, 5.0);
+    style.spacing.window_margin = egui::Margin::symmetric(10, 7);
     style.text_styles.insert(
         TextStyle::Heading,
         FontId::new(17.0, FontFamily::Proportional),
@@ -205,12 +225,212 @@ pub fn card_frame(dark_mode: bool) -> egui::Frame {
         .inner_margin(egui::Margin::symmetric(12, 8))
 }
 
+pub fn modal_frame(dark_mode: bool) -> egui::Frame {
+    let (fill, stroke, shadow_alpha) = if dark_mode {
+        (
+            Color32::from_rgb(31, 34, 41),
+            Stroke::new(1.0, Color32::from_rgb(60, 66, 78)),
+            135,
+        )
+    } else {
+        (
+            Color32::WHITE,
+            Stroke::new(1.0, Color32::from_rgb(216, 222, 232)),
+            42,
+        )
+    };
+    egui::Frame::new()
+        .fill(fill)
+        .stroke(stroke)
+        .corner_radius(CornerRadius::same(14))
+        .shadow(egui::epaint::Shadow {
+            offset: [0, 12],
+            blur: 32,
+            spread: 0,
+            color: Color32::from_black_alpha(shadow_alpha),
+        })
+        .inner_margin(egui::Margin {
+            left: 20,
+            right: 20,
+            top: 16,
+            bottom: 18,
+        })
+}
+
+pub fn inset_card_frame(dark_mode: bool) -> egui::Frame {
+    let (fill, stroke) = if dark_mode {
+        (
+            Color32::from_rgb(38, 42, 50),
+            Stroke::new(1.0, Color32::from_rgb(56, 61, 72)),
+        )
+    } else {
+        (
+            Color32::from_rgb(248, 250, 253),
+            Stroke::new(1.0, Color32::from_rgb(228, 233, 241)),
+        )
+    };
+    egui::Frame::new()
+        .fill(fill)
+        .stroke(stroke)
+        .corner_radius(CornerRadius::same(10))
+        .inner_margin(egui::Margin::symmetric(14, 10))
+}
+
+pub fn muted_text_color(dark_mode: bool) -> Color32 {
+    if dark_mode {
+        Color32::from_rgb(154, 162, 178)
+    } else {
+        Color32::from_rgb(104, 114, 130)
+    }
+}
+
+pub fn primary_text_color(dark_mode: bool) -> Color32 {
+    if dark_mode {
+        Color32::from_rgb(236, 240, 248)
+    } else {
+        Color32::from_rgb(24, 30, 40)
+    }
+}
+
+pub fn subtle_divider(ui: &mut Ui, dark_mode: bool) {
+    let color = if dark_mode {
+        Color32::from_rgb(50, 55, 65)
+    } else {
+        Color32::from_rgb(232, 236, 243)
+    };
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
+    if ui.is_rect_visible(rect) {
+        ui.painter().line_segment(
+            [
+                pos2(rect.left(), rect.center().y),
+                pos2(rect.right(), rect.center().y),
+            ],
+            Stroke::new(1.0, color),
+        );
+    }
+}
+
+/// Compact muted pill badge for versions, shortcuts, and license tags.
+pub fn badge_pill(ui: &mut Ui, label: &str, monospace: bool, dark_mode: bool) -> Response {
+    let font = if monospace {
+        FontId::new(11.2, FontFamily::Monospace)
+    } else {
+        FontId::new(11.2, FontFamily::Proportional)
+    };
+    let (fill, stroke, fg) = if dark_mode {
+        (
+            Color32::from_rgb(44, 49, 59),
+            Stroke::new(1.0, Color32::from_rgb(62, 68, 82)),
+            Color32::from_rgb(196, 204, 218),
+        )
+    } else {
+        (
+            Color32::from_rgb(240, 243, 249),
+            Stroke::new(1.0, Color32::from_rgb(220, 226, 236)),
+            Color32::from_rgb(76, 86, 102),
+        )
+    };
+
+    let galley = ui.painter().layout_no_wrap(label.to_owned(), font, fg);
+    let desired = vec2(galley.size().x + 14.0, (galley.size().y + 6.0).max(20.0));
+    let (rect, resp) = ui.allocate_exact_size(desired, Sense::hover());
+    if ui.is_rect_visible(rect) {
+        ui.painter().rect(
+            rect,
+            CornerRadius::same(10),
+            fill,
+            stroke,
+            StrokeKind::Inside,
+        );
+        let pos = pos2(rect.left() + 7.0, rect.center().y - galley.size().y * 0.5);
+        ui.painter().galley(pos, galley, fg);
+    }
+    resp
+}
+
+/// Clickable collapsible header row with a smooth vector chevron.
+pub fn disclosure_row(ui: &mut Ui, title: &str, open: bool, dark_mode: bool) -> Response {
+    let desired = vec2(ui.available_width(), 32.0);
+    let (rect, resp) = ui.allocate_exact_size(desired, Sense::click());
+    if ui.is_rect_visible(rect) {
+        let (fill, stroke) = if resp.hovered() {
+            if dark_mode {
+                (
+                    Color32::from_rgb(46, 51, 61),
+                    Stroke::new(1.0, Color32::from_rgb(72, 80, 96)),
+                )
+            } else {
+                (
+                    Color32::from_rgb(239, 244, 251),
+                    Stroke::new(1.0, Color32::from_rgb(200, 212, 230)),
+                )
+            }
+        } else if dark_mode {
+            (
+                Color32::from_rgb(38, 42, 50),
+                Stroke::new(1.0, Color32::from_rgb(56, 61, 72)),
+            )
+        } else {
+            (
+                Color32::from_rgb(248, 250, 253),
+                Stroke::new(1.0, Color32::from_rgb(228, 233, 241)),
+            )
+        };
+        let painter = ui.painter();
+        painter.rect(
+            rect,
+            CornerRadius::same(8),
+            fill,
+            stroke,
+            StrokeKind::Inside,
+        );
+
+        let fg = primary_text_color(dark_mode);
+        let chev_color = muted_text_color(dark_mode);
+        let cx = rect.left() + 14.0;
+        let cy = rect.center().y;
+        let chev_stroke = Stroke::new(1.5, chev_color);
+        if open {
+            painter.line_segment([pos2(cx - 3.5, cy - 1.5), pos2(cx, cy + 2.0)], chev_stroke);
+            painter.line_segment([pos2(cx, cy + 2.0), pos2(cx + 3.5, cy - 1.5)], chev_stroke);
+        } else {
+            painter.line_segment([pos2(cx - 1.5, cy - 3.5), pos2(cx + 2.0, cy)], chev_stroke);
+            painter.line_segment([pos2(cx + 2.0, cy), pos2(cx - 1.5, cy + 3.5)], chev_stroke);
+        }
+
+        let font = FontId::new(12.8, FontFamily::Proportional);
+        let max_w = (rect.width() - 36.0).max(40.0);
+        let mut job = egui::text::LayoutJob::single_section(
+            title.to_owned(),
+            egui::TextFormat {
+                font_id: font,
+                color: fg,
+                ..Default::default()
+            },
+        );
+        job.wrap = egui::text::TextWrapping {
+            max_width: max_w,
+            max_rows: 1,
+            break_anywhere: true,
+            overflow_character: Some('…'),
+        };
+        let galley = painter.layout_job(job);
+        painter.galley(
+            pos2(rect.left() + 26.0, rect.center().y - galley.size().y * 0.5),
+            galley,
+            fg,
+        );
+    }
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
 #[derive(Debug, Clone, Copy)]
 pub enum VectorIcon {
     SidebarRight,
     Info,
     Copy,
     ResetView,
+    Close,
 }
 
 /// Crisp monochrome Fluent-style icon button drawn with vector strokes (never system emoji).
@@ -332,6 +552,11 @@ pub fn icon_button(
                 let tip = pos2(c.x + r * start_angle.cos(), c.y + r * start_angle.sin());
                 painter.line_segment([tip, pos2(tip.x - 3.8, tip.y - 0.3)], stroke);
                 painter.line_segment([tip, pos2(tip.x + 0.3, tip.y - 3.8)], stroke);
+            }
+            VectorIcon::Close => {
+                let d = 4.6;
+                painter.line_segment([pos2(c.x - d, c.y - d), pos2(c.x + d, c.y + d)], stroke);
+                painter.line_segment([pos2(c.x + d, c.y - d), pos2(c.x - d, c.y + d)], stroke);
             }
         }
     }
