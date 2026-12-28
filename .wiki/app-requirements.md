@@ -15,8 +15,8 @@ Agreed behavior of Arithm 2.0; open work is tracked in [issues](https://github.c
 - Expressions evaluate live on every edit with no network access.
 - A single input line supports multiple semicolon-separated statements, variable definitions and curves (for example `a = 2; sin(a*x); cos(x)`), while also accepting `:=` assignments (`g := sin(x); h := cos(x)`).
 - A full-width output bar directly below the input displays either the formatted scalar result (for example `2` for `1+1`), the active plot mode and range, or a localized syntax/evaluation diagnostic when the expression is incomplete or invalid.
-- The plot stays permanently visible on the left; an optional resizable right sidebar offers example pills (covering scalar, 1D, parametric, polar, 2D field and implicit expressions) and appearance controls.
-- Keyboard shortcuts and subtle icon buttons copy the scalar result or rendered plot image and open a compact Info dialog containing a syntax reference, About details and bundled third-party license notices.
+- The plot stays permanently visible across the full window width below the output bar.
+- Keyboard shortcuts and subtle icon buttons copy the scalar result or rendered plot image and open a compact modal dialog (via the gear icon or `F1`) with tabs for Syntax (including clickable examples covering scalar, 1D, parametric, polar, 2D field and implicit expressions, built-in functions and shortcuts), Settings (theme and language), About details and bundled third-party license notices.
 
 ## Mathematical engine and syntax
 

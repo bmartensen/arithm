@@ -31,10 +31,12 @@ use crate::window::{MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, set_window_cloaked, win
 
 const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 const REPOSITORY_URL: &str = env!("CARGO_PKG_REPOSITORY");
+const HEADER_ROW_HEIGHT: f32 = 28.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InfoTab {
     Syntax,
+    Settings,
     About,
     Licenses,
 }
@@ -71,7 +73,6 @@ pub struct ArithmApp {
     settings: AppSettings,
     first_frame: bool,
     refocus_input: bool,
-    show_drawer: bool,
     show_info: bool,
     info_tab: InfoTab,
     license_view: LicenseView,
@@ -123,7 +124,6 @@ impl ArithmApp {
             settings,
             first_frame: true,
             refocus_input: true,
-            show_drawer: false,
             show_info: false,
             info_tab: InfoTab::Syntax,
             license_view: LicenseView::Components,
@@ -148,12 +148,11 @@ impl ArithmApp {
         }
     }
 
-    /// Configure initial expression, sidebar, theme and language (for deterministic screenshots).
+    /// Configure initial expression, theme and language (for deterministic screenshots).
     pub fn configure_demo_state(
         &mut self,
         ctx: &egui::Context,
         expr: &str,
-        show_drawer: bool,
         theme: ThemePreference,
         language: LanguagePreference,
     ) {
@@ -162,7 +161,6 @@ impl ArithmApp {
         let dark_mode = resolve_dark_mode(ctx, theme);
         apply_theme(ctx, dark_mode);
         self.last_dark_mode = Some(dark_mode);
-        self.show_drawer = show_drawer;
         self.input = expr.to_owned();
         self.reevaluate(true);
     }
@@ -276,13 +274,17 @@ impl ArithmApp {
         });
 
         if f1_pressed {
-            self.show_info = !self.show_info;
+            if self.show_info {
+                self.show_info = false;
+                self.refocus_input = true;
+            } else {
+                self.show_info = true;
+                self.info_tab = InfoTab::Syntax;
+            }
         }
         if escape_pressed {
             if self.show_info {
                 self.show_info = false;
-            } else if self.show_drawer {
-                self.show_drawer = false;
             }
             self.refocus_input = true;
         }
@@ -403,60 +405,59 @@ impl ArithmApp {
 
     fn render_top_input_card(&mut self, ui: &mut egui::Ui, s: &Strings, dark_mode: bool) {
         card_frame(dark_mode).show(ui, |ui| {
-            ui.horizontal(|ui| {
-                let button_reserve = 72.0;
-                let input_width = (ui.available_width() - button_reserve).max(160.0);
+            ui.set_width(ui.available_width());
+            ui.allocate_ui_with_layout(
+                vec2(ui.available_width(), HEADER_ROW_HEIGHT),
+                egui::Layout::left_to_right(egui::Align::Center),
+                |ui| {
+                    let button_reserve = 38.0;
+                    let input_width = (ui.available_width() - button_reserve).max(160.0);
 
-                let input_color = if dark_mode {
-                    Color32::from_rgb(240, 243, 250)
-                } else {
-                    Color32::from_rgb(24, 28, 36)
-                };
-                let edit = egui::TextEdit::singleline(&mut self.input)
-                    .font(FontId::new(18.0, FontFamily::Proportional))
-                    .text_color(input_color)
-                    .frame(egui::Frame::NONE)
-                    .desired_width(input_width);
+                    let input_color = if dark_mode {
+                        Color32::from_rgb(240, 243, 250)
+                    } else {
+                        Color32::from_rgb(24, 28, 36)
+                    };
+                    let edit = egui::TextEdit::singleline(&mut self.input)
+                        .font(FontId::new(18.0, FontFamily::Proportional))
+                        .text_color(input_color)
+                        .frame(egui::Frame::NONE)
+                        .margin(egui::Margin::ZERO)
+                        .align(egui::Align2::LEFT_CENTER)
+                        .min_size(vec2(input_width, HEADER_ROW_HEIGHT))
+                        .desired_width(input_width);
 
-                let resp = ui.add(edit);
-                if self.first_frame || self.refocus_input {
-                    resp.request_focus();
-                    self.first_frame = false;
-                    self.refocus_input = false;
-                }
-                if resp.changed() {
-                    self.reevaluate(true);
-                }
-                if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                    resp.request_focus();
-                }
-
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.spacing_mut().item_spacing.x = 4.0;
-                    if icon_button(
-                        ui,
-                        VectorIcon::Info,
-                        self.show_info,
-                        dark_mode,
-                        s.info_button,
-                    )
-                    .clicked()
-                    {
-                        self.show_info = !self.show_info;
+                    let resp = ui.add(edit);
+                    if self.first_frame || self.refocus_input {
+                        resp.request_focus();
+                        self.first_frame = false;
+                        self.refocus_input = false;
                     }
-                    if icon_button(
-                        ui,
-                        VectorIcon::SidebarRight,
-                        self.show_drawer,
-                        dark_mode,
-                        s.toggle_panel,
-                    )
-                    .clicked()
-                    {
-                        self.show_drawer = !self.show_drawer;
+                    if resp.changed() {
+                        self.reevaluate(true);
                     }
-                });
-            });
+                    if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                        resp.request_focus();
+                    }
+
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if icon_button(
+                            ui,
+                            VectorIcon::Settings,
+                            self.show_info,
+                            dark_mode,
+                            s.settings_button,
+                        )
+                        .clicked()
+                        {
+                            self.show_info = !self.show_info;
+                            if !self.show_info {
+                                self.refocus_input = true;
+                            }
+                        }
+                    });
+                },
+            );
         });
     }
 
@@ -496,82 +497,94 @@ impl ArithmApp {
 
         card_frame(dark_mode).show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.set_min_height(28.0);
-            ui.horizontal(|ui| match &self.outcome {
-                Ok(EvalOutcome::Empty) => {
-                    ui.label(
-                        egui::RichText::new(s.empty_output)
-                            .font(FontId::new(14.5, FontFamily::Proportional))
-                            .color(muted),
-                    );
-                }
-                Ok(EvalOutcome::Scalar { formatted, .. }) => {
-                    let text = formatted.clone();
-                    ui.label(
-                        egui::RichText::new(&text)
-                            .font(FontId::new(18.0, FontFamily::Proportional))
-                            .strong()
-                            .color(active_text),
-                    );
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.spacing_mut().item_spacing.x = 4.0;
-                        if icon_button(ui, VectorIcon::Copy, false, dark_mode, s.copy_result)
+            ui.allocate_ui_with_layout(
+                vec2(ui.available_width(), HEADER_ROW_HEIGHT),
+                egui::Layout::left_to_right(egui::Align::Center),
+                |ui| match &self.outcome {
+                    Ok(EvalOutcome::Empty) => {
+                        ui.label(
+                            egui::RichText::new(s.empty_output)
+                                .font(FontId::new(14.5, FontFamily::Proportional))
+                                .color(muted),
+                        );
+                    }
+                    Ok(EvalOutcome::Scalar { formatted, .. }) => {
+                        let text = formatted.clone();
+                        ui.label(
+                            egui::RichText::new(&text)
+                                .font(FontId::new(18.0, FontFamily::Proportional))
+                                .strong()
+                                .color(active_text),
+                        );
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            ui.spacing_mut().item_spacing.x = 4.0;
+                            if icon_button(ui, VectorIcon::Copy, false, dark_mode, s.copy_result)
+                                .clicked()
+                            {
+                                ui.ctx().copy_text(text);
+                                self.copied_until =
+                                    Some(Instant::now() + std::time::Duration::from_millis(1500));
+                            }
+                            if show_copied {
+                                ui.label(
+                                    egui::RichText::new(s.copied)
+                                        .font(FontId::new(12.0, FontFamily::Proportional))
+                                        .color(muted),
+                                );
+                            }
+                        });
+                    }
+                    Ok(EvalOutcome::Plot(scene)) => {
+                        let summary = self.plot_summary_line(scene, s);
+                        ui.label(
+                            egui::RichText::new(summary)
+                                .font(FontId::new(14.0, FontFamily::Proportional))
+                                .color(muted),
+                        );
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            ui.spacing_mut().item_spacing.x = 4.0;
+                            if icon_button(ui, VectorIcon::Copy, false, dark_mode, s.copy_plot)
+                                .clicked()
+                            {
+                                self.trigger_plot_copy(ui.ctx());
+                            }
+                            if icon_button(
+                                ui,
+                                VectorIcon::ResetView,
+                                false,
+                                dark_mode,
+                                s.reset_view,
+                            )
                             .clicked()
-                        {
-                            ui.ctx().copy_text(text);
-                            self.copied_until =
-                                Some(Instant::now() + std::time::Duration::from_millis(1500));
-                        }
-                        if show_copied {
-                            ui.label(
-                                egui::RichText::new(s.copied)
-                                    .font(FontId::new(12.0, FontFamily::Proportional))
-                                    .color(muted),
-                            );
-                        }
-                    });
-                }
-                Ok(EvalOutcome::Plot(scene)) => {
-                    let summary = self.plot_summary_line(scene, s);
-                    ui.label(
-                        egui::RichText::new(summary)
-                            .font(FontId::new(14.0, FontFamily::Proportional))
-                            .color(muted),
-                    );
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.spacing_mut().item_spacing.x = 4.0;
-                        if icon_button(ui, VectorIcon::Copy, false, dark_mode, s.copy_plot)
-                            .clicked()
-                        {
-                            self.trigger_plot_copy(ui.ctx());
-                        }
-                        if icon_button(ui, VectorIcon::ResetView, false, dark_mode, s.reset_view)
-                            .clicked()
-                        {
-                            self.pending_bounds_reset = true;
-                        }
-                        if show_copied {
-                            ui.label(
-                                egui::RichText::new(s.copied)
-                                    .font(FontId::new(12.0, FontFamily::Proportional))
-                                    .color(muted),
-                            );
-                        }
-                    });
-                }
-                Err(diag) => {
-                    let detail = lang.format_diagnostic(diag);
-                    let resp = ui.add(
-                        egui::Label::new(
-                            egui::RichText::new(format!("{}: {}", s.invalid_expression, detail))
+                            {
+                                self.pending_bounds_reset = true;
+                            }
+                            if show_copied {
+                                ui.label(
+                                    egui::RichText::new(s.copied)
+                                        .font(FontId::new(12.0, FontFamily::Proportional))
+                                        .color(muted),
+                                );
+                            }
+                        });
+                    }
+                    Err(diag) => {
+                        let detail = lang.format_diagnostic(diag);
+                        let resp = ui.add(
+                            egui::Label::new(
+                                egui::RichText::new(format!(
+                                    "{}: {}",
+                                    s.invalid_expression, detail
+                                ))
                                 .font(FontId::new(13.5, FontFamily::Proportional))
                                 .color(error_text),
-                        )
-                        .truncate(),
-                    );
-                    resp.on_hover_text(&detail);
-                }
-            });
+                            )
+                            .truncate(),
+                        );
+                        resp.on_hover_text(&detail);
+                    }
+                },
+            );
         });
     }
 
@@ -625,93 +638,6 @@ impl ArithmApp {
             format_compact(x_min),
             format_compact(x_max),
         )
-    }
-
-    fn render_sidebar(&mut self, ui: &mut egui::Ui, s: &Strings, dark_mode: bool) {
-        let mut chosen_expr: Option<String> = None;
-        let mut settings_changed = false;
-        let heading_color = primary_text_color(dark_mode);
-
-        card_frame(dark_mode).show(ui, |ui| {
-            ui.set_min_height(ui.available_height());
-            egui::ScrollArea::vertical()
-                .auto_shrink([false, false])
-                .show(ui, |ui| {
-                    let chip_max_w = ui.available_width().max(120.0);
-
-                    // --- Examples (wrapping pills) ---
-                    ui.label(
-                        egui::RichText::new(s.examples_heading)
-                            .font(FontId::new(12.2, FontFamily::Proportional))
-                            .strong()
-                            .color(heading_color),
-                    );
-                    ui.add_space(5.0);
-                    ui.horizontal_wrapped(|ui| {
-                        ui.spacing_mut().item_spacing = vec2(6.0, 5.0);
-                        for ex in s.examples {
-                            let dot = Some(example_dot_color(ex.kind, dark_mode));
-                            if pill_chip(ui, ex.label, dot, false, chip_max_w, dark_mode)
-                                .on_hover_text(ex.expression)
-                                .clicked()
-                            {
-                                chosen_expr = Some(ex.expression.to_owned());
-                            }
-                        }
-                    });
-
-                    ui.add_space(12.0);
-
-                    // --- Theme & language (segmented pill controls) ---
-                    ui.label(
-                        egui::RichText::new(s.theme_label)
-                            .font(FontId::new(12.2, FontFamily::Proportional))
-                            .strong()
-                            .color(heading_color),
-                    );
-                    ui.add_space(5.0);
-                    if segmented_control(
-                        ui,
-                        &mut self.settings.theme,
-                        &[
-                            (ThemePreference::System, s.theme_system),
-                            (ThemePreference::Light, s.theme_light),
-                            (ThemePreference::Dark, s.theme_dark),
-                        ],
-                        dark_mode,
-                    ) {
-                        settings_changed = true;
-                    }
-
-                    ui.add_space(10.0);
-                    ui.label(
-                        egui::RichText::new(s.language_label)
-                            .font(FontId::new(12.2, FontFamily::Proportional))
-                            .strong()
-                            .color(heading_color),
-                    );
-                    ui.add_space(5.0);
-                    if segmented_control(
-                        ui,
-                        &mut self.settings.language,
-                        &[
-                            (LanguagePreference::System, s.language_system),
-                            (LanguagePreference::English, "EN"),
-                            (LanguagePreference::German, "DE"),
-                        ],
-                        dark_mode,
-                    ) {
-                        settings_changed = true;
-                    }
-                });
-        });
-
-        if settings_changed {
-            save_settings(&self.settings);
-        }
-        if let Some(expr) = chosen_expr {
-            self.set_expression(expr);
-        }
     }
 
     fn render_plot_card(&mut self, ui: &mut egui::Ui, dark_mode: bool) {
@@ -1163,13 +1089,14 @@ impl ArithmApp {
 
                     // Top bar: Arithm segmented tab switcher + crisp close icon button.
                     ui.horizontal(|ui| {
-                        let tab_w = (modal_w - 44.0).clamp(220.0, 310.0);
+                        let tab_w = (modal_w - 44.0).clamp(280.0, 440.0);
                         ui.allocate_ui(vec2(tab_w, 30.0), |ui| {
                             segmented_control(
                                 ui,
                                 &mut self.info_tab,
                                 &[
                                     (InfoTab::Syntax, s.tab_syntax),
+                                    (InfoTab::Settings, s.tab_settings),
                                     (InfoTab::About, s.tab_about),
                                     (InfoTab::Licenses, s.tab_licenses),
                                 ],
@@ -1195,6 +1122,9 @@ impl ArithmApp {
                             if let Some(expr) = self.render_syntax_tab(ui, s, dark_mode) {
                                 chosen_expr = Some(expr);
                             }
+                        }
+                        InfoTab::Settings => {
+                            self.render_settings_tab(ui, s, dark_mode);
                         }
                         InfoTab::About => {
                             self.render_about_tab(ui, ctx, s, dark_mode);
@@ -1367,6 +1297,98 @@ impl ArithmApp {
             });
 
         chosen_expr
+    }
+
+    fn render_settings_tab(&mut self, ui: &mut egui::Ui, s: &Strings, dark_mode: bool) {
+        let mut settings_changed = false;
+        let muted = muted_text_color(dark_mode);
+        let label_col_w = 112.0;
+
+        inset_card_frame(dark_mode).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+
+            // Theme
+            ui.horizontal(|ui| {
+                ui.allocate_ui_with_layout(
+                    vec2(label_col_w, 30.0),
+                    egui::Layout::left_to_right(egui::Align::Center),
+                    |ui| {
+                        ui.set_min_width(label_col_w);
+                        ui.label(
+                            egui::RichText::new(s.theme_label)
+                                .font(FontId::new(13.0, FontFamily::Proportional))
+                                .color(muted),
+                        );
+                    },
+                );
+                let control_w = ui.available_width().clamp(210.0, 300.0);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.allocate_ui_with_layout(
+                        vec2(control_w, 30.0),
+                        egui::Layout::left_to_right(egui::Align::Center),
+                        |ui| {
+                            if segmented_control(
+                                ui,
+                                &mut self.settings.theme,
+                                &[
+                                    (ThemePreference::System, s.theme_system),
+                                    (ThemePreference::Light, s.theme_light),
+                                    (ThemePreference::Dark, s.theme_dark),
+                                ],
+                                dark_mode,
+                            ) {
+                                settings_changed = true;
+                            }
+                        },
+                    );
+                });
+            });
+
+            ui.add_space(8.0);
+            subtle_divider(ui, dark_mode);
+            ui.add_space(8.0);
+
+            // Language
+            ui.horizontal(|ui| {
+                ui.allocate_ui_with_layout(
+                    vec2(label_col_w, 30.0),
+                    egui::Layout::left_to_right(egui::Align::Center),
+                    |ui| {
+                        ui.set_min_width(label_col_w);
+                        ui.label(
+                            egui::RichText::new(s.language_label)
+                                .font(FontId::new(13.0, FontFamily::Proportional))
+                                .color(muted),
+                        );
+                    },
+                );
+                let control_w = ui.available_width().clamp(210.0, 300.0);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.allocate_ui_with_layout(
+                        vec2(control_w, 30.0),
+                        egui::Layout::left_to_right(egui::Align::Center),
+                        |ui| {
+                            if segmented_control(
+                                ui,
+                                &mut self.settings.language,
+                                &[
+                                    (LanguagePreference::System, s.language_system),
+                                    (LanguagePreference::English, "English"),
+                                    (LanguagePreference::German, "Deutsch"),
+                                ],
+                                dark_mode,
+                            ) {
+                                settings_changed = true;
+                            }
+                        },
+                    );
+                });
+            });
+        });
+
+        if settings_changed {
+            save_settings(&self.settings);
+        }
     }
 
     fn render_about_tab(
@@ -1880,43 +1902,14 @@ impl eframe::App for ArithmApp {
                 self.render_output_card(ui, lang, s, dark_mode);
             });
 
-        // Optional right sidebar: Examples (wrapping pills) and Appearance.
-        // Capped so the plot on the left always remains clearly visible.
-        if self.show_drawer {
-            let total_w = ui.available_width();
-            let max_sidebar = (total_w - 280.0).clamp(220.0, 360.0);
-            let default_sidebar = (total_w * 0.34).clamp(230.0, max_sidebar);
-
-            egui::Panel::right("arithm_sidebar")
-                .resizable(true)
-                .default_size(default_sidebar)
-                .min_size(210.0)
-                .max_size(max_sidebar)
-                .show_separator_line(false)
-                .frame(
-                    egui::Frame::new()
-                        .fill(panel_fill)
-                        .inner_margin(egui::Margin {
-                            left: 4,
-                            right: 10,
-                            top: 4,
-                            bottom: 10,
-                        }),
-                )
-                .show(ui, |ui| {
-                    self.render_sidebar(ui, s, dark_mode);
-                });
-        }
-
-        // Main plot area on the left (always visible, fills all remaining space).
-        let right_margin = if self.show_drawer { 4 } else { 10 };
+        // Main plot area (always visible, fills all remaining space).
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::new()
                     .fill(panel_fill)
                     .inner_margin(egui::Margin {
                         left: 10,
-                        right: right_margin,
+                        right: 10,
                         top: 4,
                         bottom: 10,
                     }),

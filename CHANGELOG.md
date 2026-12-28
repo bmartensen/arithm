@@ -2,6 +2,11 @@
 
 User-visible changes by released version, newest first. Intermediate builds are folded into the next listed version. Current behavior is documented in the [wiki](.wiki/README.md).
 
+## 2.1.2
+
+- Consolidated the sidebar into the modal dialog, integrating examples into Syntax and moving theme and language controls into a dedicated Settings tab accessible from the gear button (`F1`).
+- General UI improvements and refreshed screenshots.
+
 ## 2.1.1
 
 - Display error messages in the output bar as plain text without a leading bullet.

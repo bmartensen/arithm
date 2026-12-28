@@ -73,10 +73,9 @@ fn main() -> eframe::Result {
         "en" => LanguagePreference::English,
         _ => LanguagePreference::German,
     };
-    let show_drawer = args.get(5).map(String::as_str).unwrap_or("true") == "true";
-    let width: f32 = args.get(6).and_then(|s| s.parse().ok()).unwrap_or(760.0);
-    let height: f32 = args.get(7).and_then(|s| s.parse().ok()).unwrap_or(500.0);
-    let info_mode = args.get(8).map(String::as_str);
+    let width: f32 = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(760.0);
+    let height: f32 = args.get(6).and_then(|s| s.parse().ok()).unwrap_or(500.0);
+    let info_mode = args.get(7).map(String::as_str);
 
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
@@ -91,9 +90,10 @@ fn main() -> eframe::Result {
         options,
         Box::new(move |cc| {
             let mut app = ArithmApp::new(cc);
-            app.configure_demo_state(&cc.egui_ctx, &expr, show_drawer, theme, lang);
+            app.configure_demo_state(&cc.egui_ctx, &expr, theme, lang);
             match info_mode {
                 Some("syntax") => app.open_info_tab(InfoTab::Syntax),
+                Some("settings") => app.open_info_tab(InfoTab::Settings),
                 Some("about") => app.open_info_tab(InfoTab::About),
                 Some("licenses") => app.open_info_tab(InfoTab::Licenses),
                 Some("license-texts") => app.open_license_texts(Some(0)),

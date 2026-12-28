@@ -1,6 +1,6 @@
 [package]
 name = "arithm"
-version = "2.1.1"
+version = "2.1.2"
 edition = "2024"
 description = "Compact offline calculator and 2D mathematical expression visualizer"
 license = "MIT"

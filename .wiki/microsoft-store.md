@@ -45,7 +45,7 @@ IARC questionnaire, app category Utility. All content questions answered "No" (o
 
 ## Packages
 
-Unsigned Store MSIX package `.work/Arithm-2.1.1.msix` (Windows 10/11 x64, `Windows.Desktop` MinVersion `10.0.17763.0`), built via `.\tools\build_msix.ps1` as documented in [development](development.md). Partner Center signs the package on submission.
+Unsigned Store MSIX package `.work/Arithm-2.1.2.msix` (Windows 10/11 x64, `Windows.Desktop` MinVersion `10.0.17763.0`), built via `.\tools\build_msix.ps1` as documented in [development](development.md). Partner Center signs the package on submission.
 
 ## Store listing en-US
 
@@ -59,7 +59,7 @@ Unsigned Store MSIX package `.work/Arithm-2.1.1.msix` (Windows 10/11 x64, `Windo
 >
 > Pan and zoom the plot, read coordinates and field values at the cursor, and copy results or plots to the clipboard. Arithm works offline without accounts or telemetry.
 
-**What's new in this version:** Minor bug fixes and UI improvements.
+**What's new in this version:** Consolidated syntax examples, theme, and language settings into one dialog, with refreshed UI polish.
 
 **Product features:**
 
@@ -100,7 +100,7 @@ Unsigned Store MSIX package `.work/Arithm-2.1.1.msix` (Windows 10/11 x64, `Windo
 >
 > Verschiebe und zoome die Ansicht, lies Koordinaten und Feldwerte am Mauszeiger ab und kopiere Ergebnisse oder Grafiken in die Zwischenablage. Arithm arbeitet offline ohne Konto und ohne Telemetrie.
 
-**What's new in this version:** Kleinere Fehlerbehebungen und Oberflächenverbesserungen.
+**What's new in this version:** Syntax-Beispiele, Design- und Spracheinstellungen in einem Dialog zusammengeführt und Oberfläche verfeinert.
 
 **Product features:**
 
@@ -135,7 +135,7 @@ Unsigned Store MSIX package `.work/Arithm-2.1.1.msix` (Windows 10/11 x64, `Windo
 
 **Notes for certification:**
 
-> Open Arithm and type `1+1` into the focused input box to see `2` immediately. Type `sin(x)` for a 2D curve, `sin(x)*cos(y)` for a 2D heatmap with contours, or `x^2 + y^2 = 1` for an implicit circle. Click the drawer icon on the right to try additional built-in examples or switch language and theme.
+> Open Arithm and type `1+1` into the focused input box to see `2` immediately. Type `sin(x)` for a 2D curve, `sin(x)*cos(y)` for a 2D heatmap with contours, or `x^2 + y^2 = 1` for an implicit circle. Click the gear icon on the right (or press `F1`) to try built-in syntax examples or switch language and theme.
 
 **Restricted capabilities:** `runFullTrust` (standard Win32 desktop executable packaged as MSIX).
 
