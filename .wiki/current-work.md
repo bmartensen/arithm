@@ -4,7 +4,7 @@ The current state of the product and the repository. Open work is in [GitHub Iss
 
 ## Release
 
-**Arithm 2.1.0**, tag `v2.1.0` on `main`.
+**Arithm 2.1.1**, tag `v2.1.1` on `main`.
 
 ## Implemented state
 

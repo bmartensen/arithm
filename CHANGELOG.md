@@ -2,6 +2,11 @@
 
 User-visible changes by released version, newest first. Intermediate builds are folded into the next listed version. Current behavior is documented in the [wiki](.wiki/README.md).
 
+## 2.1.1
+
+- Display error messages in the output bar as plain text without a leading bullet.
+- Fixed UTF-8 character encoding in bundled third-party license texts.
+
 ## 2.1.0
 
 - Redesigned the Syntax, About, and Licenses dialog with clickable grouped syntax examples, a built-in function and shortcut overview, and a searchable component and license viewer.

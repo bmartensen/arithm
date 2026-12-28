@@ -45,7 +45,7 @@ IARC questionnaire, app category Utility. All content questions answered "No" (o
 
 ## Packages
 
-Unsigned Store MSIX package `.work/Arithm-2.1.0.msix` (Windows 10/11 x64, `Windows.Desktop` MinVersion `10.0.17763.0`), built via `.\tools\build_msix.ps1` as documented in [development](development.md). Partner Center signs the package on submission.
+Unsigned Store MSIX package `.work/Arithm-2.1.1.msix` (Windows 10/11 x64, `Windows.Desktop` MinVersion `10.0.17763.0`), built via `.\tools\build_msix.ps1` as documented in [development](development.md). Partner Center signs the package on submission.
 
 ## Store listing en-US
 
@@ -59,7 +59,7 @@ Unsigned Store MSIX package `.work/Arithm-2.1.0.msix` (Windows 10/11 x64, `Windo
 >
 > Pan and zoom the plot, read coordinates and field values at the cursor, and copy results or plots to the clipboard. Arithm works offline without accounts or telemetry.
 
-**What's new in this version:** Redesigned Syntax, About and Licenses dialog with clickable examples and searchable license view, plus smoother window resizing and UI improvements.
+**What's new in this version:** Minor bug fixes and UI improvements.
 
 **Product features:**
 
@@ -100,7 +100,7 @@ Unsigned Store MSIX package `.work/Arithm-2.1.0.msix` (Windows 10/11 x64, `Windo
 >
 > Verschiebe und zoome die Ansicht, lies Koordinaten und Feldwerte am Mauszeiger ab und kopiere Ergebnisse oder Grafiken in die Zwischenablage. Arithm arbeitet offline ohne Konto und ohne Telemetrie.
 
-**What's new in this version:** Überarbeiteter Syntax-, Über- und Lizenzen-Dialog mit anklickbaren Beispielen und durchsuchbarer Lizenzansicht sowie stabilere Fenster-Skalierung und Oberflächenverbesserungen.
+**What's new in this version:** Kleinere Fehlerbehebungen und Oberflächenverbesserungen.
 
 **Product features:**
 
