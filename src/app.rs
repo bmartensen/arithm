@@ -561,10 +561,6 @@ impl ArithmApp {
                 }
                 Err(diag) => {
                     let detail = lang.format_diagnostic(diag);
-                    let (dot_rect, _) =
-                        ui.allocate_exact_size(vec2(10.0, 18.0), egui::Sense::hover());
-                    ui.painter()
-                        .circle_filled(dot_rect.center(), 3.6, error_text);
                     let resp = ui.add(
                         egui::Label::new(
                             egui::RichText::new(format!("{}: {}", s.invalid_expression, detail))
