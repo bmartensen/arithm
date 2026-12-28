@@ -1355,7 +1355,7 @@ impl ArithmApp {
                                     egui::Layout::left_to_right(egui::Align::Center),
                                     |ui| {
                                         ui.set_min_width(key_col_w);
-                                        badge_pill(ui, sc.keys, true, dark_mode);
+                                        badge_pill(ui, sc.shortcut, true, dark_mode);
                                     },
                                 );
                                 ui.label(

@@ -2,6 +2,12 @@
 
 User-visible changes by released version, newest first. Intermediate builds are folded into the next listed version. Current behavior is documented in the [wiki](.wiki/README.md).
 
+## 2.1.0
+
+- Redesigned the Syntax, About, and Licenses dialog with clickable grouped syntax examples, a built-in function and shortcut overview, and a searchable component and license viewer.
+- Fixed plot scaling when resizing the window diagonally on 1:1 aspect-ratio plots and improved Windows rendering stability during live resizing using DirectX 12.
+- General UI improvements and refreshed screenshots.
+
 ## 2.0.5
 
 - Added light-theme unplated taskbar icon assets for Windows 10/11 and linked the public repository in the About dialog.

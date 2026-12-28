@@ -75,7 +75,7 @@ pub struct FunctionGroup {
 }
 
 pub struct ShortcutEntry {
-    pub keys: &'static str,
+    pub shortcut: &'static str,
     pub description: &'static str,
 }
 
@@ -410,19 +410,19 @@ pub const EN: Strings = Strings {
     ],
     shortcuts: &[
         ShortcutEntry {
-            keys: "F1",
+            shortcut: "F1",
             description: "Toggle info & syntax",
         },
         ShortcutEntry {
-            keys: "Esc",
+            shortcut: "Esc",
             description: "Close dialog or panel",
         },
         ShortcutEntry {
-            keys: "Ctrl+Shift+C",
+            shortcut: "Ctrl+Shift+C",
             description: "Copy result or plot",
         },
         ShortcutEntry {
-            keys: "Double-click",
+            shortcut: "Double-click",
             description: "Reset plot view",
         },
     ],
@@ -617,19 +617,19 @@ pub const DE: Strings = Strings {
     ],
     shortcuts: &[
         ShortcutEntry {
-            keys: "F1",
+            shortcut: "F1",
             description: "Info & Syntax öffnen",
         },
         ShortcutEntry {
-            keys: "Esc",
+            shortcut: "Esc",
             description: "Dialog oder Leiste schließen",
         },
         ShortcutEntry {
-            keys: "Strg+Umschalt+C",
+            shortcut: "Strg+Umschalt+C",
             description: "Ergebnis oder Grafik kopieren",
         },
         ShortcutEntry {
-            keys: "Doppelklick",
+            shortcut: "Doppelklick",
             description: "Ansicht zurücksetzen",
         },
     ],
@@ -713,7 +713,7 @@ mod tests {
             assert!(!en.heading.is_empty() && !de.heading.is_empty());
         }
         for (en, de) in EN.shortcuts.iter().zip(DE.shortcuts.iter()) {
-            assert!(!en.keys.is_empty() && !de.keys.is_empty());
+            assert!(!en.shortcut.is_empty() && !de.shortcut.is_empty());
             assert!(!en.description.is_empty() && !de.description.is_empty());
         }
         for (en, de) in EN.examples.iter().zip(DE.examples.iter()) {
