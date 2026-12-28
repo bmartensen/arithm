@@ -45,7 +45,7 @@ function Find-LicenseText([string[]]$cratePatterns, [string[]]$filePatterns) {
         foreach ($fp in $filePatterns) {
             $found = Get-ChildItem -Path $dir -Recurse -Depth 2 -Filter $fp -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($found) {
-                return (Get-Content -LiteralPath $found.FullName -Raw).Trim()
+                return (Get-Content -LiteralPath $found.FullName -Raw -Encoding UTF8).Trim()
             }
         }
     }
@@ -114,7 +114,7 @@ if ($fontPkg) {
         [void]$sb.AppendLine('')
         [void]$sb.AppendLine("### epaint_default_fonts: $rel")
         [void]$sb.AppendLine('')
-        [void]$sb.AppendLine((Get-Content -LiteralPath $f.FullName -Raw).Trim())
+        [void]$sb.AppendLine((Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8).Trim())
     }
 }
 

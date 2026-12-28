@@ -431,7 +431,7 @@ UNICODE LICENSE V3
 
 COPYRIGHT AND PERMISSION NOTICE
 
-Copyright Â© 2020-2024 Unicode, Inc.
+Copyright © 2020-2024 Unicode, Inc.
 
 NOTICE TO USER: Carefully read the following legal agreement. BY
 DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
@@ -469,10 +469,10 @@ authorization of the copyright holder.
 
 SPDX-License-Identifier: Unicode-3.0
 
-â€”
+—
 
 Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
-ICU 1.8.1 to ICU 57.1 Â© 1995-2016 International Business Machines Corporation and others.
+ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 
 ### Zlib License
 
@@ -490,7 +490,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 ### ISC License
 
-Copyright Â© 2015, Simonas Kazlauskas
+Copyright © 2015, Simonas Kazlauskas
 
 Permission to use, copy, modify, and/or distribute this software for any purpose with or without
 fee is hereby granted, provided that the above copyright notice and this permission notice appear
