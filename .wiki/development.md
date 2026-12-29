@@ -1,6 +1,6 @@
 # Development
 
-Project runbooks for setup, checks, releases and publishing of Arithm 2.0. Rules for branches, releases and verification are in [repository rules](repository-rules.md). The `wrap`, `release` and `publish` skills read the sections below directly.
+Project runbooks for setup, checks, releases and publishing of Arithm 2.0. Rules for branches, releases and verification are in [repository rules](repository-rules.md). The `ticket`, `wrap` and `release` skills read the sections below directly.
 
 ## Setup
 
@@ -18,6 +18,8 @@ Verify MSIX and build prerequisites without modifying files:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build_msix.ps1 -Check
 ```
+
+A fresh checkout or Git worktree needs no extra files; Cargo builds into its own `target/`.
 
 ## Checks
 
@@ -68,7 +70,7 @@ Steps run on `develop` by `release` before opening `Release <version>` (version 
 
 ## Publish
 
-Targets distributed from an already-tagged `v<version>` by `publish` (each target requires explicit confirmation):
+Targets that `release` offers after tagging `v<version>` (each needs explicit confirmation):
 
 ### `microsoft-store` (manual checklist)
 - **Artifacts & metadata:** Unsigned Store MSIX built from the tagged merge commit (`.work/Arithm-<version>.msix`) and listing texts in [Microsoft Store](microsoft-store.md).
