@@ -1,3 +1,9 @@
+---
+type: Store Listing
+title: Microsoft Store
+description: Every Partner Center field, listing text and image for Arithm.
+---
+
 # Microsoft Store
 
 Everything Partner Center asks for when submitting Arithm, in the order of its pages. Rules for this page: [store listings](store-listings.md).

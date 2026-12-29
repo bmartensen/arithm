@@ -13,7 +13,7 @@ Open Arithm and type right away:
 - `sin(x) * cos(y)` → 2D scalar field heatmap with contour lines and live `z` readout
 - `x^2 + y^2 = 1` or `x^2 + y^2 <= 4` → implicit 2D curve or shaded region
 
-Built in native Rust (`eframe`/`egui` + `egui_plot`) with a custom math parser and Windows SDK MSIX packaging. Documentation, requirements and build steps live in [.wiki](.wiki/README.md).
+Built in native Rust (`eframe`/`egui` + `egui_plot`) with a custom math parser and Windows SDK MSIX packaging. Documentation, requirements and build steps live in [.wiki](.wiki/index.md).
 
 ## License
 

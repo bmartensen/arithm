@@ -1,3 +1,9 @@
+---
+type: Requirements
+title: Product requirements
+description: Agreed input, math syntax, visualization and window behavior, with explicit exclusions.
+---
+
 # Product requirements
 
 Agreed behavior of Arithm 2.0; open work is tracked in [issues](https://github.com/bmartensen/arithm/issues). Proposals are marked as such and are not commitments.
