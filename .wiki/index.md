@@ -7,7 +7,7 @@ description: Product knowledge, agreed behavior and durable decisions for Arithm
 # Project
 
 * [Current work](current-work.md) - Released version, implemented state, verification and known limits.
-* [Product requirements](app-requirements.md) - Agreed input, math syntax, visualization and window behavior, with explicit exclusions.
+* [Product requirements](app-requirements.md) - Agreed input, command line, math syntax, visualization and window behavior, with explicit exclusions.
 * [Durable decisions](decisions.md) - Choices that currently govern the project and their reasons, newest first.
 * [Development](development.md) - Setup, checks, release and publish runbooks.
 * [Microsoft Store](microsoft-store.md) - Every Partner Center field, listing text and image for Arithm.

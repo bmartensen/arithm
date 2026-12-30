@@ -71,6 +71,38 @@ impl PlotScene {
             && self.polars.is_empty()
     }
 
+    /// Name of the plot type of every item, in a fixed order by type.
+    pub fn item_kinds(&self) -> Vec<&'static str> {
+        [
+            ("explicit", self.curves_1d.len()),
+            ("parametric", self.parametrics.len()),
+            ("polar", self.polars.len()),
+            ("field", usize::from(self.field.is_some())),
+            ("implicit", self.implicits.len()),
+        ]
+        .into_iter()
+        .flat_map(|(kind, count)| std::iter::repeat_n(kind, count))
+        .collect()
+    }
+
+    /// Evaluate every item once, so that one beyond the evaluation limits is an error
+    /// instead of an empty plot that is slow to compute.
+    fn ensure_within_limits(&self) -> Result<(), Diagnostic> {
+        let exprs = (self.curves_1d.iter().map(|c| &c.expr))
+            .chain(self.parametrics.iter().flat_map(|p| [&p.x_expr, &p.y_expr]))
+            .chain(self.polars.iter().map(|p| &p.r_expr))
+            .chain(self.field.iter().map(|f| &f.expr))
+            .chain(self.implicits.iter().map(|i| &i.diff_expr));
+        for expr in exprs {
+            if let Err(diag) = self.env.probe(expr)
+                && diag.kind == DiagnosticKind::RecursionLimit
+            {
+                return Err(diag);
+            }
+        }
+        Ok(())
+    }
+
     pub fn has_multiple_items(&self) -> bool {
         let count = usize::from(self.field.is_some())
             + self.implicits.len()
@@ -89,6 +121,17 @@ pub enum EvalOutcome {
 }
 
 pub fn classify_and_evaluate(program: &Program) -> Result<EvalOutcome, Diagnostic> {
+    let mut current = 0;
+    classify_statements(program, &mut current).map_err(|mut diag| {
+        // Evaluation works on the AST without positions, so point at the failing statement.
+        if diag.span.is_none() {
+            diag.span = program.spans.get(current).copied();
+        }
+        diag
+    })
+}
+
+fn classify_statements(program: &Program, current: &mut usize) -> Result<EvalOutcome, Diagnostic> {
     if program.statements.is_empty() {
         return Ok(EvalOutcome::Empty);
     }
@@ -104,7 +147,8 @@ pub fn classify_and_evaluate(program: &Program) -> Result<EvalOutcome, Diagnosti
     let mut pending_func_defs: Vec<(String, Vec<String>, Expr)> = Vec::new();
     let mut referenced_funcs: HashSet<String> = HashSet::new();
 
-    for stmt in &program.statements {
+    for (index, stmt) in program.statements.iter().enumerate() {
+        *current = index;
         match stmt {
             Stmt::Assign { name, expr } => {
                 let allow_tuple = !is_range_var(name);
@@ -321,6 +365,7 @@ pub fn classify_and_evaluate(program: &Program) -> Result<EvalOutcome, Diagnosti
     };
 
     if !scene.is_empty() {
+        scene.ensure_within_limits()?;
         return Ok(EvalOutcome::Plot(Box::new(scene)));
     }
 

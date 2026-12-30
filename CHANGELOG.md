@@ -2,6 +2,12 @@
 
 User-visible changes by released version, newest first. Intermediate builds are folded into the next listed version. Current behavior is documented in the [wiki](.wiki/index.md).
 
+## 2.2.0
+
+- Added the command `arithm` for terminals, other programs and language models: `arithm eval` calculates and prints the result as text or JSON, `arithm show` shows an expression with its plot in the Arithm window, and `arithm help` explains the complete interface.
+- An open window takes over an expression from the command line and comes to the front.
+- Expressions that would take too long to calculate now end with an error message.
+
 ## 2.1.2
 
 - Consolidated the sidebar into the modal dialog, integrating examples into Syntax and moving theme and language controls into a dedicated Settings tab accessible from the gear button (`F1`).

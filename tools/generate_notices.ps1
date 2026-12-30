@@ -76,7 +76,7 @@ foreach ($p in $pkgs) {
 [void]$sb.AppendLine('- Hack — MIT License / Bitstream Vera License (https://github.com/source-foundry/Hack)')
 [void]$sb.AppendLine('- Noto Emoji / emoji-icon-font — SIL Open Font License 1.1 / Apache-2.0')
 [void]$sb.AppendLine('')
-[void]$sb.AppendLine('## Development / Build-Time Only (Not Bundled in arithm.exe)')
+[void]$sb.AppendLine('## Development / Build-Time Only (Not Bundled in Arithm)')
 [void]$sb.AppendLine('')
 [void]$sb.AppendLine('- winresource (MIT) — Windows icon and version resource embedding at build time')
 [void]$sb.AppendLine('- resvg (MIT OR Apache-2.0) — SVG-to-ICO/PNG asset rendering at development time')

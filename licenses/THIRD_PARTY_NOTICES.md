@@ -211,7 +211,7 @@ The compiled Windows x64 application statically links the following third-party 
 - Hack — MIT License / Bitstream Vera License (https://github.com/source-foundry/Hack)
 - Noto Emoji / emoji-icon-font — SIL Open Font License 1.1 / Apache-2.0
 
-## Development / Build-Time Only (Not Bundled in arithm.exe)
+## Development / Build-Time Only (Not Bundled in Arithm)
 
 - winresource (MIT) — Windows icon and version resource embedding at build time
 - resvg (MIT OR Apache-2.0) — SVG-to-ICO/PNG asset rendering at development time

@@ -14,7 +14,7 @@ Arithm 2.0 builds on Windows x64. Check what is installed first; install missing
 
 | Tool | Requirement | Purpose |
 |---|---|---|
-| Rust toolchain (`rustup`, stable MSVC) | `%USERPROFILE%\.cargo\bin` on user `PATH`, `x86_64-pc-windows-msvc` target, `rustfmt`, `clippy` | Building, formatting, linting and testing Arithm |
+| Rust toolchain 1.101+ (`rustup`, stable MSVC) | `%USERPROFILE%\.cargo\bin` on user `PATH`, `x86_64-pc-windows-msvc` target, `rustfmt`, `clippy` | Building, formatting, linting and testing Arithm |
 | Visual Studio 2022+ Build Tools (*Desktop development with C++*) | MSVC linker and Windows 10/11 SDK | Linking native Rust binaries and running MSIX tools |
 | Windows SDK MSIX tools | `makeappx.exe`, `makepri.exe` (included with Windows SDK) | Creating the unsigned Microsoft Store MSIX package |
 | Git & GitHub CLI (`gh`) | on `PATH` | Version control, issues and release PRs |
@@ -38,7 +38,13 @@ cargo test
 cargo build --release
 ```
 
-`cargo test` covers the math lexer/parser, AST evaluation, mode detection, numerical sampling, asymptote splitting, marching-squares contour extraction, 2D field/implicit rendering, DE/EN localization completeness and persistence helpers. Build outputs stay in ignored `target/` and `.work/`.
+`cargo test` covers the math lexer/parser, AST evaluation, mode detection, numerical sampling, asymptote splitting, marching-squares contour extraction, 2D field/implicit rendering, DE/EN localization completeness, persistence helpers and the command line, including the real `arithm.exe` (`tests/command_line.rs`). Build outputs stay in ignored `target/` and `.work/`.
+
+The build produces two programs that belong in the same folder: `arithm-app.exe` (`src/main.rs`), the window, which `cargo run` starts, and `arithm.exe` (`src/bin/arithm.rs`), the command line.
+
+`src/cli/help.txt` is the text of `arithm help`. Tests compare its functions, constants and error codes with the code and run its examples, so a change to one needs the other.
+
+To test the app execution alias with an installed package, build the MSIX, change `Identity/Name` in a copy of `.work/msix-stage/layout/AppxManifest.xml` so that the installed Store version stays untouched, and register the folder with `Add-AppxPackage -Register` (needs Windows developer mode). Afterwards remove it with `Remove-AppxPackage`.
 
 To regenerate `media/Arithm.ico` and MSIX Store logo and tile PNG assets from `media/Arithm.svg`:
 
@@ -58,7 +64,7 @@ To regenerate the complete third-party license inventory (`licenses/THIRD_PARTY_
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\generate_notices.ps1
 ```
 
-`.cargo/config.toml` enables static MSVC CRT linking (`+crt-static`) so `arithm.exe` depends only on built-in Windows 10/11 system DLLs with no external Visual C++ Redistributable or Rust runtime required. `tools/build_msix.ps1` also copies `LICENSE` and `licenses/THIRD_PARTY_NOTICES.md` into the MSIX root alongside `arithm.exe`.
+`.cargo/config.toml` enables static MSVC CRT linking (`+crt-static`) so both programs depend only on built-in Windows 10/11 system DLLs with no external Visual C++ Redistributable or Rust runtime required. `tools/build_msix.ps1` also copies `LICENSE` and `licenses/THIRD_PARTY_NOTICES.md` into the MSIX root alongside them.
 
 ## Release
 

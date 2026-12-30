@@ -1,0 +1,126 @@
+Arithm: offline calculator and 2D function plotter for Windows.
+Calculate with 'eval'. Never guess a result that Arithm can calculate.
+
+USAGE
+  arithm                                  Open the window
+  arithm eval [options] -- "<expression>" Calculate, print the result, end
+  arithm show -- "<expression>"           Show the expression with its plot in the window
+  arithm help                             This text
+  arithm --version                        Version
+
+OPTIONS OF eval (before --)
+  --json          Print one JSON object on one line instead of plain text
+  --show          Also show the expression in the window
+  --stdin         Read the expression as UTF-8 from standard input instead of an argument
+  --lang de|en    Language of messages, default en; keys, codes and numbers stay the same
+
+  Everything after -- is the expression, as one argument in quotes, also if it starts with -.
+
+WINDOW
+  'show' and 'eval --show' never wait for the window to be closed. They end as soon as Arithm
+  shows the expression, or with exit code 3 after 15 seconds at the latest. An open window
+  takes the expression over; otherwise one opens. The window stays open for the user.
+  Success means that the user sees the expression and its plot right now: continue, do not
+  repeat the command. 'eval' without --show finds out the type of a plot but shows nothing.
+  An invalid expression is reported and not shown.
+
+PLAIN OUTPUT
+  A number such as 14, or the types of a plot such as 'plot: explicit'. After showing, one more
+  line says so ('show' prints only that line). Results go to standard output, errors to
+  standard error. Text is UTF-8.
+
+EXIT CODES
+  0  Result or plot
+  1  The expression is invalid
+  2  Wrong command or option
+  3  The window could not be shown
+
+JSON OUTPUT (--json)
+  One object for every exit code, on standard output. Unknown keys may be added later.
+  {"schema":1,"ok":true,"kind":"scalar","input":"2+3*4","value":14.0,"formatted":"14","shown":false}
+  {"schema":1,"ok":true,"kind":"plot","input":"sin(x)","plots":["explicit"],"shown":true}
+  {"schema":1,"ok":false,"kind":"error","input":"foo+1","code":"unknown_variable","message":"Unknown variable 'foo'","span":{"start":0,"end":3},"shown":false}
+
+  value      Number, or null if the result is infinite or undefined
+  formatted  Result as the window shows it, up to 12 decimal places
+  plots      explicit, parametric, polar, field or implicit, one entry per item
+  shown      true if the window now shows the expression
+  code       Stable name of the error, see below
+  message    Error text for people
+  span       Byte positions of the error in the UTF-8 input, or null
+  input      The expression, or null if none was read
+
+  Codes with exit code 1:
+    empty_expression, expression_too_long, invalid_utf8, expected_colon_equal, invalid_number,
+    unexpected_char, expected_semicolon_or_end, invalid_function_param, invalid_assign_target,
+    expected_closing_paren_after_args, expected_closing_paren_tuple, unclosed_opening_paren,
+    expected_operand, recursion_limit, unknown_variable, unknown_function, wrong_arg_count,
+    wrong_arg_count_range, min_one_arg, tuple_in_scalar, range_must_be_number,
+    range_must_be_finite, unsupported_var_combination, incompatible_plot_vars,
+    parametric_single_param
+  Codes with exit code 2:
+    unknown_command, unknown_option, unexpected_argument, missing_expression,
+    conflicting_input, invalid_language, input_timeout
+  Code with exit code 3:
+    window_unavailable
+
+SYNTAX
+  Operators      + - * / ^ (power) % (modulo) ! (factorial) and parentheses
+  Multiplication The sign may be left out: 2x, 2(x+1), 2sin(x)
+  Numbers        1.5, 2e-3
+  Variables      a = 2; 3a
+  Functions      f(x) = x^2; f(3)
+  Comparisons    = < <= > >= give a curve or region in x and y; between numbers 1 (true) or 0
+                 (false), with == for equality
+  Plot range     x_min, x_max, y_min, y_max, t_min, t_max, as in x_min = 0; x_max = 10; sqrt(x)
+  Characters     The Unicode signs for pi, tau, theta, times, division, minus, less-or-equal and
+                 greater-or-equal work too
+
+FUNCTIONS
+  sin cos tan asin acos atan      Angles in radians
+  atan2(y, x)                     Angle of a point
+  sinh cosh tanh                  Hyperbolic functions
+  sqrt cbrt                       Square and cube root
+  exp ln                          Natural exponential and logarithm
+  log                             log(x) has base 10, log(x, b) has base b
+  log10 log2                      Logarithm with base 10 and 2
+  abs sign sgn                    Absolute value; sign as -1, 0 or 1
+  floor ceil round                Round down, up, to nearest
+  min max                         One or more arguments
+  clamp(x, low, high)             Limit to a range
+  mod(a, b)                       Modulo that is never negative; a % b has the sign of a
+
+CONSTANTS
+  pi e tau
+
+OFTEN WRONG
+  - % is modulo, not percent: 17 percent of 340 is 0.17*340.
+  - The decimal separator is a point. A comma separates arguments: 1.5, not 1,5.
+  - Do not group digits: 1000000, not 1,000,000.
+  - Angles are in radians: 30 degrees is 30*pi/180.
+  - log(x) is base 10, ln(x) is natural, log(x, b) has base b.
+  - x, y, t and theta without a value make a plot, not a number.
+  - Semicolons separate statements: a = 2; sin(a*x). The last number is the result.
+  - No units, currencies, dates, complex numbers, matrices or symbolic results.
+
+EXAMPLES
+  arithm eval -- "2+3*4"                          14
+  arithm eval -- "0.17*340"                       57.8
+  arithm eval -- "-2^2"                           -4
+  arithm eval -- "sin(30*pi/180)"                 0.5
+  arithm eval -- "log(8, 2)"                      3
+  arithm eval -- "a = 3; b = 4; sqrt(a^2 + b^2)"  5
+  arithm eval -- "a = 2; sin(a*x); cos(x)"        plot: explicit, explicit
+  arithm eval -- "(cos(t), sin(2t))"              plot: parametric
+  arithm eval -- "r = 1 + cos(theta)"             plot: polar
+  arithm eval -- "sin(x)*cos(y)"                  plot: field
+  arithm eval -- "x^2 + y^2 <= 4"                 plot: implicit
+
+QUOTING
+  Programs that start arithm directly pass the expression as one argument and need no quotes.
+  PowerShell  arithm eval --json -- "x^2 + 1"
+              'x^2 + 1' | arithm eval --json --stdin
+              For Unicode signs through the pipe, first set
+              $OutputEncoding = [Text.UTF8Encoding]::new()
+  cmd         arithm eval --json -- "x^2 + 1"
+              Without quotes, cmd removes ^ and acts on < and >. In batch files write %% for %.

@@ -5,6 +5,12 @@ edition = "2024"
 description = "Compact offline calculator and 2D mathematical expression visualizer"
 license = "MIT"
 repository = "https://github.com/bmartensen/arithm"
+default-run = "arithm-app"
+
+# The window. `arithm` is the name for callers and belongs to the command line in src/bin/.
+[[bin]]
+name = "arithm-app"
+path = "src/main.rs"
 
 [dependencies]
 eframe = "0.38.1"
@@ -15,6 +21,17 @@ sys-locale = "0.3"
 arboard = { version = "3.7", default-features = false, features = ["image-data"] }
 image = { version = "0.25", default-features = false, features = ["ico", "png"] }
 raw-window-handle = "0.6"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
 
 [build-dependencies]
 winresource = "0.1.34"

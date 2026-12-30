@@ -8,6 +8,11 @@ description: Choices that currently govern the project and their reasons, newest
 
 Newest dated group first. Entries describe choices that currently govern the project, each with its reason; detailed behavior belongs in requirements and topic pages. A superseded decision is folded into its replacement.
 
+## 2026-12-31
+
+- **Command line as a program of its own:** `arithm.exe` is a small console program and `arithm-app.exe` the window. Terminals wait only for console programs and pass on their output and exit code, and calculating starts without the graphics stack. The app execution alias keeps `arithm` as the one name for callers.
+- **Named pipe between command and window:** Its access rights admit only the current Windows user, it refuses remote clients, and the answer tells the command that the window has taken over the expression. Every window listens, so none has a special role and closing one needs no handover.
+
 ## 2026-12-28
 
 - **Single-line input with full-width plot and consolidated modal dialog:** Preserves open-and-type immediacy and keeps the plot unobstructed while grouping clickable syntax examples, settings (theme and language), About details and bundled third-party notices behind one gear icon (`F1`), removing the separate sidebar.

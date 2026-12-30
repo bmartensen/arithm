@@ -48,6 +48,36 @@ pub enum DiagnosticKind {
     ParametricSingleParam,
 }
 
+impl DiagnosticKind {
+    /// Stable snake-case name for other programs. Never rename an existing one.
+    pub const fn code(&self) -> &'static str {
+        match self {
+            Self::ExpectedColonEqual => "expected_colon_equal",
+            Self::InvalidNumber(_) => "invalid_number",
+            Self::UnexpectedChar(_) => "unexpected_char",
+            Self::ExpectedSemicolonOrEnd => "expected_semicolon_or_end",
+            Self::InvalidFunctionParam => "invalid_function_param",
+            Self::InvalidAssignTarget => "invalid_assign_target",
+            Self::ExpectedClosingParenAfterArgs(_) => "expected_closing_paren_after_args",
+            Self::ExpectedClosingParenTuple => "expected_closing_paren_tuple",
+            Self::UnclosedOpeningParen => "unclosed_opening_paren",
+            Self::ExpectedOperand => "expected_operand",
+            Self::RecursionLimit => "recursion_limit",
+            Self::UnknownVariable(_) => "unknown_variable",
+            Self::UnknownFunction(_) => "unknown_function",
+            Self::WrongArgCount { .. } => "wrong_arg_count",
+            Self::WrongArgCountRange { .. } => "wrong_arg_count_range",
+            Self::MinOneArg(_) => "min_one_arg",
+            Self::TupleInScalar => "tuple_in_scalar",
+            Self::RangeMustBeNumber(_) => "range_must_be_number",
+            Self::RangeMustBeFinite(_) => "range_must_be_finite",
+            Self::UnsupportedVarCombination(_) => "unsupported_var_combination",
+            Self::IncompatiblePlotVars => "incompatible_plot_vars",
+            Self::ParametricSingleParam => "parametric_single_param",
+        }
+    }
+}
+
 /// Structured diagnostic returned when lexing, parsing, or classifying fails.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Diagnostic {
@@ -226,4 +256,6 @@ pub enum Stmt {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Program {
     pub statements: Vec<Stmt>,
+    /// Byte range of each statement in the input, parallel to `statements`.
+    pub spans: Vec<Span>,
 }

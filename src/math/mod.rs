@@ -9,7 +9,8 @@ pub use classify::{
     BoundsOverride, EvalOutcome, Explicit1DItem, Field2DItem, Implicit2DItem, Parametric2DItem,
     PlotScene, Polar2DItem, classify_and_evaluate, format_scalar,
 };
-pub use eval::EvalEnv;
+pub use eval::{BUILTIN_CONSTANTS, BUILTIN_FUNCTIONS, EvalEnv};
+use lexer::TokenKind;
 pub use parser::parse_program;
 
 /// Parse and evaluate or classify a user input expression string.
@@ -18,7 +19,39 @@ pub fn evaluate_input(input: &str) -> Result<EvalOutcome, Diagnostic> {
         return Ok(EvalOutcome::Empty);
     }
     let program = parse_program(input)?;
-    classify_and_evaluate(&program)
+    classify_and_evaluate(&program).map_err(|diag| narrow_to_unknown_name(input, diag))
+}
+
+/// Narrow the span of an unknown name from its statement to the name itself. The right side of
+/// `=` or `:=` comes first, because a name on the left side may be the one being defined.
+fn narrow_to_unknown_name(input: &str, mut diag: Diagnostic) -> Diagnostic {
+    let (DiagnosticKind::UnknownVariable(name) | DiagnosticKind::UnknownFunction(name)) =
+        &diag.kind
+    else {
+        return diag;
+    };
+    let Some(stmt) = diag.span else {
+        return diag;
+    };
+    let Ok(tokens) = lexer::tokenize(&input[stmt.start..stmt.end]) else {
+        return diag;
+    };
+    let is_name = |token: &&lexer::Token| matches!(&token.kind, TokenKind::Ident(n) if n == name);
+    let right_side = tokens
+        .iter()
+        .position(|t| matches!(t.kind, TokenKind::Assign | TokenKind::ColonEqual))
+        .map_or(0, |i| i + 1);
+    if let Some(token) = tokens[right_side..]
+        .iter()
+        .find(is_name)
+        .or_else(|| tokens.iter().find(is_name))
+    {
+        diag.span = Some(Span::new(
+            stmt.start + token.span.start,
+            stmt.start + token.span.end,
+        ));
+    }
+    diag
 }
 
 #[cfg(test)]
@@ -43,6 +76,39 @@ mod tests {
         evaluate_input(input)
             .expect_err(&format!("expected error for '{input}'"))
             .kind
+    }
+
+    fn err_text(input: &str) -> &str {
+        let span = evaluate_input(input).expect_err(input).span.expect(input);
+        &input[span.start..span.end]
+    }
+
+    #[test]
+    fn error_spans_point_at_the_cause() {
+        assert_eq!(err_text("foo+1"), "foo");
+        assert_eq!(err_text("π × foo"), "foo");
+        assert_eq!(err_text("1; foo = foo + 1"), "foo");
+        assert_eq!(
+            evaluate_input("foo = foo + 1").unwrap_err().span,
+            Some(Span::new(6, 9))
+        );
+        assert_eq!(err_text("f(a) = a; 2 + g(1)"), "g");
+        assert_eq!(err_text("sin(1); 2*sin(1, 2); 3"), "2*sin(1, 2)");
+        assert_eq!(err_text("(1+2"), "(");
+    }
+
+    #[test]
+    fn exponential_function_chains_hit_the_step_limit() {
+        let chain = |last: &str| {
+            let mut input = "f0(a) = a".to_owned();
+            for i in 1..30 {
+                input += &format!("; f{i}(a) = f{0}(a) + f{0}(a)", i - 1);
+            }
+            format!("{input}; {last}")
+        };
+        assert_eq!(scalar("f(a) = a + a; g(a) = f(a) + f(a); g(1)"), 4.0);
+        assert_eq!(err_kind(&chain("f29(1)")), DiagnosticKind::RecursionLimit);
+        assert_eq!(err_kind(&chain("f29(x)")), DiagnosticKind::RecursionLimit);
     }
 
     #[test]
@@ -496,13 +562,7 @@ mod tests {
             err_kind("a = x; a = a + 1; a + 1"),
             DiagnosticKind::RecursionLimit
         );
-        let cyclic_expr = plot("a = x; a = a + 1");
-        assert!(
-            cyclic_expr
-                .env
-                .eval_1d(&cyclic_expr.curves_1d[1].expr, "x", 1.0)
-                .is_nan()
-        );
+        assert_eq!(err_kind("a = x; a = a + 1"), DiagnosticKind::RecursionLimit);
     }
 
     #[test]
