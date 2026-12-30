@@ -1,8 +1,10 @@
 pub mod app;
+pub mod cli;
 pub mod i18n;
 pub mod math;
 pub mod notices;
 pub mod plot;
+pub mod remote;
 pub mod storage;
 pub mod theme;
 pub mod window;

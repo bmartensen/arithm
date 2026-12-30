@@ -5,6 +5,19 @@ use crate::math::ast::{BinOp, Diagnostic, DiagnosticKind, Expr, UnaryOp};
 
 const MAX_CALL_DEPTH: usize = 32;
 const MAX_AST_DEPTH: usize = 256;
+/// Upper bound of visited nodes per evaluation. Functions that call each other several times
+/// grow exponentially, which the depth limits alone do not stop.
+const MAX_EVAL_STEPS: u32 = 20_000;
+
+/// Names of all built-in functions in lower case.
+pub const BUILTIN_FUNCTIONS: &[&str] = &[
+    "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh", "sqrt", "cbrt",
+    "abs", "sign", "sgn", "floor", "ceil", "round", "exp", "ln", "log", "log10", "log2", "min",
+    "max", "clamp", "mod",
+];
+
+/// Names and values of all built-in constants in lower case.
+pub const BUILTIN_CONSTANTS: &[(&str, f64)] = &[("pi", PI), ("e", E), ("tau", TAU)];
 
 #[derive(Debug, Clone)]
 pub struct UserFunction {
@@ -21,17 +34,23 @@ pub struct EvalEnv {
 
 impl EvalEnv {
     pub fn eval_scalar(&self, expr: &Expr) -> Result<f64, Diagnostic> {
-        self.eval_with_bindings(expr, &[], 0, 0)
+        self.eval_with_bindings(expr, &[], 0, 0, &mut 0)
     }
 
     pub fn eval_1d(&self, expr: &Expr, var_name: &str, value: f64) -> f64 {
-        self.eval_with_bindings(expr, &[(var_name, value)], 0, 0)
+        self.eval_with_bindings(expr, &[(var_name, value)], 0, 0, &mut 0)
             .unwrap_or(f64::NAN)
     }
 
     pub fn eval_2d(&self, expr: &Expr, x: f64, y: f64) -> f64 {
-        self.eval_with_bindings(expr, &[("x", x), ("y", y)], 0, 0)
+        self.eval_with_bindings(expr, &[("x", x), ("y", y)], 0, 0, &mut 0)
             .unwrap_or(f64::NAN)
+    }
+
+    /// Evaluate at one arbitrary point to find errors that do not depend on the position.
+    pub fn probe(&self, expr: &Expr) -> Result<f64, Diagnostic> {
+        let point = [("x", 1.0), ("y", 1.0), ("t", 1.0), ("theta", 1.0)];
+        self.eval_with_bindings(expr, &point, 0, 0, &mut 0)
     }
 
     fn eval_with_bindings(
@@ -40,8 +59,10 @@ impl EvalEnv {
         bindings: &[(&str, f64)],
         call_depth: usize,
         ast_depth: usize,
+        steps: &mut u32,
     ) -> Result<f64, Diagnostic> {
-        if call_depth > MAX_CALL_DEPTH || ast_depth > MAX_AST_DEPTH {
+        *steps += 1;
+        if call_depth > MAX_CALL_DEPTH || ast_depth > MAX_AST_DEPTH || *steps > MAX_EVAL_STEPS {
             return Err(Diagnostic::new(DiagnosticKind::RecursionLimit, None));
         }
 
@@ -63,6 +84,7 @@ impl EvalEnv {
                         bindings,
                         call_depth + 1,
                         ast_depth + 1,
+                        steps,
                     );
                 }
                 if let Some(c) = builtin_constant(name) {
@@ -74,14 +96,16 @@ impl EvalEnv {
                 ))
             }
             Expr::Unary { op, expr } => {
-                let val = self.eval_with_bindings(expr, bindings, call_depth, ast_depth + 1)?;
+                let val =
+                    self.eval_with_bindings(expr, bindings, call_depth, ast_depth + 1, steps)?;
                 Ok(match op {
                     UnaryOp::Pos => val,
                     UnaryOp::Neg => -val,
                 })
             }
             Expr::Factorial(inner) => {
-                let val = self.eval_with_bindings(inner, bindings, call_depth, ast_depth + 1)?;
+                let val =
+                    self.eval_with_bindings(inner, bindings, call_depth, ast_depth + 1, steps)?;
                 Ok(factorial(val))
             }
             Expr::Binary { .. } => {
@@ -93,9 +117,11 @@ impl EvalEnv {
                     spine.push((*op, right));
                     cur = left;
                 }
-                let mut acc = self.eval_with_bindings(cur, bindings, call_depth, ast_depth + 1)?;
+                let mut acc =
+                    self.eval_with_bindings(cur, bindings, call_depth, ast_depth + 1, steps)?;
                 for (op, right) in spine.into_iter().rev() {
-                    let r = self.eval_with_bindings(right, bindings, call_depth, ast_depth + 1)?;
+                    let r =
+                        self.eval_with_bindings(right, bindings, call_depth, ast_depth + 1, steps)?;
                     acc = match op {
                         BinOp::Add => acc + r,
                         BinOp::Sub => acc - r,
@@ -115,6 +141,7 @@ impl EvalEnv {
                         bindings,
                         call_depth,
                         ast_depth + 1,
+                        steps,
                     )?);
                 }
                 if let Some(user_fn) = self.funcs.get(name) {
@@ -138,6 +165,7 @@ impl EvalEnv {
                         &nested,
                         call_depth + 1,
                         ast_depth + 1,
+                        steps,
                     );
                 }
                 eval_builtin_function(name, &evaluated)
@@ -148,45 +176,15 @@ impl EvalEnv {
 }
 
 pub fn builtin_constant(name: &str) -> Option<f64> {
-    match name.to_ascii_lowercase().as_str() {
-        "pi" => Some(PI),
-        "e" => Some(E),
-        "tau" => Some(TAU),
-        _ => None,
-    }
+    BUILTIN_CONSTANTS
+        .iter()
+        .find(|(constant, _)| constant.eq_ignore_ascii_case(name))
+        .map(|&(_, value)| value)
 }
 
 pub fn is_builtin_function(name: &str) -> bool {
-    matches!(
-        name.to_ascii_lowercase().as_str(),
-        "sin"
-            | "cos"
-            | "tan"
-            | "asin"
-            | "acos"
-            | "atan"
-            | "atan2"
-            | "sinh"
-            | "cosh"
-            | "tanh"
-            | "sqrt"
-            | "cbrt"
-            | "abs"
-            | "sign"
-            | "sgn"
-            | "floor"
-            | "ceil"
-            | "round"
-            | "exp"
-            | "ln"
-            | "log"
-            | "log10"
-            | "log2"
-            | "min"
-            | "max"
-            | "clamp"
-            | "mod"
-    )
+    let lower = name.to_ascii_lowercase();
+    BUILTIN_FUNCTIONS.contains(&lower.as_str())
 }
 
 pub fn validate_builtin_arity(name: &str, arg_count: usize) -> Result<(), Diagnostic> {

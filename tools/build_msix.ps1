@@ -4,7 +4,7 @@ Builds the unsigned Windows 10/11 x64 MSIX package for the Microsoft Store: .wor
 
 .DESCRIPTION
 Verifies version parity between Cargo.toml and packaging\msix\AppxManifest.xml, builds the release
-binary (unless -SkipBuild is set), indexes scaled tile assets with makepri.exe, packs an unsigned
+binaries (unless -SkipBuild is set), indexes scaled tile assets with makepri.exe, packs an unsigned
 MSIX with makeappx.exe, and writes its SHA-256 digest. Partner Center signs the package on submission.
 Use -Check to verify prerequisites without changing files or building.
 #>
@@ -83,8 +83,11 @@ if (-not $SkipBuild) {
     if ($LASTEXITCODE -ne 0) { throw "cargo build --release failed ($LASTEXITCODE)." }
 }
 
-$exe = Join-Path $root 'target\release\arithm.exe'
-if (-not (Test-Path -LiteralPath $exe)) { throw "Release binary not found: $exe" }
+# The window and the command line, both named in the manifest.
+$exes = 'arithm-app.exe', 'arithm.exe' | ForEach-Object { Join-Path $root "target\release\$_" }
+foreach ($exe in $exes) {
+    if (-not (Test-Path -LiteralPath $exe)) { throw "Release binary not found: $exe" }
+}
 
 $outDir = if ([IO.Path]::IsPathRooted($OutputDir)) { $OutputDir } else { Join-Path $root $OutputDir }
 $work = Join-Path $outDir 'msix-stage'
@@ -93,7 +96,7 @@ $priRoot = Join-Path $work 'pri'
 if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
 New-Item -ItemType Directory -Force $layout, (Join-Path $priRoot 'Assets') | Out-Null
 
-Copy-Item -LiteralPath $exe -Destination (Join-Path $layout 'arithm.exe')
+Copy-Item -LiteralPath $exes -Destination $layout
 Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $layout 'LICENSE')
 Copy-Item -LiteralPath (Join-Path $root 'licenses\THIRD_PARTY_NOTICES.md') -Destination (Join-Path $layout 'THIRD_PARTY_NOTICES.md')
 Copy-Item -LiteralPath $manifestPath -Destination (Join-Path $layout 'AppxManifest.xml')

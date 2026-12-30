@@ -1,3 +1,9 @@
+---
+type: Requirements
+title: Product requirements
+description: Agreed input, command line, math syntax, visualization and window behavior, with explicit exclusions.
+---
+
 # Product requirements
 
 Agreed behavior of Arithm 2.0; open work is tracked in [issues](https://github.com/bmartensen/arithm/issues). Proposals are marked as such and are not commitments.
@@ -18,6 +24,21 @@ Agreed behavior of Arithm 2.0; open work is tracked in [issues](https://github.c
 - The plot stays permanently visible across the full window width below the output bar.
 - Keyboard shortcuts and subtle icon buttons copy the scalar result or rendered plot image and open a compact modal dialog (via the gear icon or `F1`) with tabs for Syntax (including clickable examples covering scalar, 1D, parametric, polar, 2D field and implicit expressions, built-in functions and shortcuts), Settings (theme and language), About details and bundled third-party license notices.
 
+## Command line
+
+The command `arithm` lets terminals, programs and language models calculate and show expressions. `arithm help` ([source](../src/cli/help.txt)) is the full reference and enough to use it without any other source.
+
+- `arithm eval -- "<expression>"` prints the result and never opens a window by itself. `--json` prints one JSON object on one line, `--show` also shows the expression, `--stdin` reads it from standard input, and `--lang de|en` sets the language of messages (default `en`).
+- `arithm show -- "<expression>"` shows the expression in the window. `arithm` alone opens the window, `arithm --version` prints the version.
+- Exit codes: 0 result or plot, 1 invalid expression, 2 wrong command or option, 3 window not available. With `--json`, each of them comes with a JSON object.
+- The JSON format is a contract with other programs. Keys and error codes are never renamed; new ones may be added. Incompatible changes raise `schema`. The output is ASCII with escapes, so the caller's code page does not matter.
+- Numbers have the same format as in the window. `value` is `null` for infinite and undefined results.
+- No command blocks its caller. Showing ends once the window has taken over the expression, never when it closes, and fails after 15 seconds at the latest. Reading standard input ends after 10 seconds.
+- The answer states whether the window now shows the expression (`shown` in JSON, a sentence in plain text). An invalid expression is reported and not shown.
+- An open window takes over the expression, replaces the input line, is restored if minimized and comes to the front. If Windows does not allow the keyboard focus to move, it still comes to the top. Opening Arithm normally still opens another window.
+- Only programs of the same Windows user in the same session reach the window; nothing listens on the network.
+- Expressions are limited to 64 KiB.
+
 ## Mathematical engine and syntax
 
 - Custom compact Rust lexer, parser, AST and evaluator.
@@ -33,6 +54,7 @@ Agreed behavior of Arithm 2.0; open work is tracked in [issues](https://github.c
   - Polar expression (`r = ...` in `theta` or `t`) → **2D polar curve plot**.
   - Free variables `x` and `y` in an expression (`sin(x)*cos(y)`) → **2D scalar field** (heatmap with contour lines).
   - Equation or inequality in `x` and `y` (`x^2 + y^2 = 1`, `x^2 + y^2 <= 4`) → **2D implicit curve / shaded region**.
+- Limits on tokens, nesting and calculation steps end every input with a result or an error, never with a crash or a hang.
 - Localized parse and evaluation diagnostics without panicking on NaN, infinity, domain errors, division by zero or singularities.
 
 ## Visualization and interaction
@@ -49,6 +71,7 @@ Agreed behavior of Arithm 2.0; open work is tracked in [issues](https://github.c
 
 ## Exclusions
 
+- The command line reads and writes no files, exports no plot images and has no permanent server.
 - No user accounts, cloud sync, telemetry or network access.
 - No interactive 3D surface plotting in 2.0 (deferred to keep the app compact and focused on 2D and 2D-field visualization).
 - No symbolic computer algebra (CAS), complex numbers, vectors/matrices or physical unit conversions in 2.0 (deferred).

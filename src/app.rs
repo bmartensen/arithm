@@ -1,6 +1,7 @@
 use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
+    mpsc::Receiver,
 };
 use std::time::Instant;
 
@@ -20,6 +21,7 @@ use crate::plot::{
     estimate_y_bounds, evaluate_field_2d, evaluate_implicit_2d, sample_explicit_1d,
     sample_parametric, sample_polar,
 };
+use crate::remote::{self, ShowRequest};
 use crate::storage::{AppSettings, ThemePreference, WindowState, load_settings, save_settings};
 use crate::theme::{
     APP_ICON_ICO, VectorIcon, apply_theme, badge_pill, card_frame, curve_color, disclosure_row,
@@ -103,6 +105,10 @@ pub struct ArithmApp {
     /// Win32 HWND while cloaked via `DWMWA_CLOAK` during the initial settling frames.
     cloaked_hwnd: Option<isize>,
     startup_frames: u8,
+    /// Win32 HWND to bring forward when the command line shows an expression.
+    hwnd: Option<isize>,
+    /// Expressions from the command line, once `listen_for_expressions` was called.
+    show_requests: Option<Receiver<ShowRequest>>,
     cached_field: Option<CachedField>,
     cached_implicits: Option<CachedImplicit>,
 }
@@ -114,7 +120,8 @@ impl ArithmApp {
         let dark_mode = resolve_dark_mode(&cc.egui_ctx, settings.theme);
         apply_theme(&cc.egui_ctx, dark_mode);
 
-        let cloaked_hwnd = win32_hwnd(cc).filter(|&hwnd| set_window_cloaked(hwnd, true));
+        let hwnd = win32_hwnd(cc);
+        let cloaked_hwnd = hwnd.filter(|&hwnd| set_window_cloaked(hwnd, true));
         let tracked_window = settings.window.clone();
         let visible_bounds = [settings.default_x_min, settings.default_x_max, -1.5, 1.5];
         Self {
@@ -143,8 +150,34 @@ impl ArithmApp {
             tracked_window,
             cloaked_hwnd,
             startup_frames: 0,
+            hwnd,
+            show_requests: None,
             cached_field: None,
             cached_implicits: None,
+        }
+    }
+
+    /// Let the command line show expressions in this window.
+    pub fn listen_for_expressions(mut self, ctx: &egui::Context) -> Self {
+        let ctx = ctx.clone();
+        self.show_requests = Some(remote::listen(move || ctx.request_repaint()));
+        self
+    }
+
+    fn take_show_requests(&mut self) {
+        let Some(requests) = &self.show_requests else {
+            return;
+        };
+        let requests: Vec<ShowRequest> = requests.try_iter().collect();
+        for request in requests {
+            // The input is a single line; line breaks mean the same as spaces.
+            self.set_expression(request.expression.replace(['\r', '\n', '\t'], " "));
+            self.show_info = false;
+            if let Some(hwnd) = self.hwnd {
+                remote::bring_to_front(hwnd);
+            }
+            // The plot is drawn after the answer, so its size never delays the command.
+            request.accept();
         }
     }
 
@@ -1858,6 +1891,11 @@ impl ArithmApp {
 }
 
 impl eframe::App for ArithmApp {
+    /// Also runs while the window is minimized, unlike `ui`.
+    fn logic(&mut self, _ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.take_show_requests();
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         if let Some(hwnd) = self.cloaked_hwnd {

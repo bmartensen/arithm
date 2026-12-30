@@ -203,7 +203,7 @@ dependencies = [
 
 [[package]]
 name = "arithm"
-version = "2.1.2"
+version = "2.2.0"
 dependencies = [
  "arboard",
  "eframe",
@@ -214,6 +214,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sys-locale",
+ "windows-sys 0.61.2",
  "winresource",
 ]
 

@@ -1,3 +1,9 @@
+---
+type: Store Listing
+title: Microsoft Store
+description: Every Partner Center field, listing text and image for Arithm.
+---
+
 # Microsoft Store
 
 Everything Partner Center asks for when submitting Arithm, in the order of its pages. Rules for this page: [store listings](store-listings.md).
@@ -45,7 +51,7 @@ IARC questionnaire, app category Utility. All content questions answered "No" (o
 
 ## Packages
 
-Unsigned Store MSIX package `.work/Arithm-2.1.2.msix` (Windows 10/11 x64, `Windows.Desktop` MinVersion `10.0.17763.0`), built via `.\tools\build_msix.ps1` as documented in [development](development.md). Partner Center signs the package on submission.
+Unsigned Store MSIX package `.work/Arithm-2.2.0.msix` (Windows 10/11 x64, `Windows.Desktop` MinVersion `10.0.17763.0`), built via `.\tools\build_msix.ps1` as documented in [development](development.md). Partner Center signs the package on submission.
 
 ## Store listing en-US
 
@@ -58,8 +64,10 @@ Unsigned Store MSIX package `.work/Arithm-2.1.2.msix` (Windows 10/11 x64, `Windo
 > Type an expression such as 1+1 to see the result immediately, or sin(x) to plot the curve. Arithm recognizes numbers, one or more 2D curves, parametric and polar curves, 2D scalar fields with contour lines, and implicit curves or regions.
 >
 > Pan and zoom the plot, read coordinates and field values at the cursor, and copy results or plots to the clipboard. Arithm works offline without accounts or telemetry.
+>
+> With the command arithm, terminals, scripts and AI assistants can calculate and show plots in the Arithm window. "arithm help" explains how.
 
-**What's new in this version:** Consolidated syntax examples, theme, and language settings into one dialog, with refreshed UI polish.
+**What's new in this version:** New command line: with the command arithm, terminals, scripts and AI assistants can calculate and show plots in the Arithm window. "arithm help" explains how.
 
 **Product features:**
 
@@ -67,6 +75,7 @@ Unsigned Store MSIX package `.work/Arithm-2.1.2.msix` (Windows 10/11 x64, `Windo
 - Variables, constants, implicit multiplication and custom plot ranges
 - Explicit, parametric, polar and implicit 2D curves plus 2D scalar fields with contours
 - Built-in examples and clipboard export, completely offline
+- Command line with text and JSON output for scripts and AI assistants
 
 **Screenshots** (`media/screenshots/en-US/`, 1280×720, in this order, with captions):
 
@@ -99,8 +108,10 @@ Unsigned Store MSIX package `.work/Arithm-2.1.2.msix` (Windows 10/11 x64, `Windo
 > Gib eine Rechnung wie 1+1 ein, um das Ergebnis direkt zu sehen, oder sin(x) für die passende Kurve. Arithm erkennt Zahlen, eine oder mehrere 2D-Kurven, parametrische und polare Kurven, 2D-Skalarfelder mit Konturlinien sowie implizite Kurven und Flächen.
 >
 > Verschiebe und zoome die Ansicht, lies Koordinaten und Feldwerte am Mauszeiger ab und kopiere Ergebnisse oder Grafiken in die Zwischenablage. Arithm arbeitet offline ohne Konto und ohne Telemetrie.
+>
+> Mit dem Befehl arithm können Terminals, Skripte und KI-Assistenten rechnen und Grafiken im Arithm-Fenster anzeigen. „arithm help“ erklärt, wie es geht.
 
-**What's new in this version:** Syntax-Beispiele, Design- und Spracheinstellungen in einem Dialog zusammengeführt und Oberfläche verfeinert.
+**What's new in this version:** Neue Kommandozeile: Mit dem Befehl arithm können Terminals, Skripte und KI-Assistenten rechnen und Grafiken im Arithm-Fenster anzeigen. „arithm help“ erklärt, wie es geht.
 
 **Product features:**
 
@@ -108,6 +119,7 @@ Unsigned Store MSIX package `.work/Arithm-2.1.2.msix` (Windows 10/11 x64, `Windo
 - Variablen, Konstanten, implizite Multiplikation und eigene Achsenbereiche
 - Explizite, parametrische, polare und implizite 2D-Kurven sowie 2D-Skalarfelder mit Konturen
 - Beispiele und Export in die Zwischenablage, vollständig offline
+- Kommandozeile mit Text- und JSON-Ausgabe für Skripte und KI-Assistenten
 
 **Screenshots** (`media/screenshots/de-DE/`, 1280×720, in dieser Reihenfolge, mit Bildunterschriften):
 
@@ -136,8 +148,10 @@ Unsigned Store MSIX package `.work/Arithm-2.1.2.msix` (Windows 10/11 x64, `Windo
 **Notes for certification:**
 
 > Open Arithm and type `1+1` into the focused input box to see `2` immediately. Type `sin(x)` for a 2D curve, `sin(x)*cos(y)` for a 2D heatmap with contours, or `x^2 + y^2 = 1` for an implicit circle. Click the gear icon on the right (or press `F1`) to try built-in syntax examples or switch language and theme.
+>
+> The package declares the app execution alias `arithm.exe`. In a terminal, `arithm eval -- "1+1"` prints `2`, and `arithm show -- "sin(x)"` shows the curve in the Arithm window.
 
-**Restricted capabilities:** `runFullTrust` (standard Win32 desktop executable packaged as MSIX).
+**Restricted capabilities:** `runFullTrust` (standard Win32 desktop app with a window and a command line program, packaged as MSIX).
 
 ## Images
 

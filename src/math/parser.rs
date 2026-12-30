@@ -54,6 +54,7 @@ impl<'a> Parser<'a> {
 
     fn parse_program(&mut self) -> Result<Program, Diagnostic> {
         let mut statements = Vec::new();
+        let mut spans = Vec::new();
         while !matches!(self.peek_kind(), TokenKind::Eof) {
             while matches!(self.peek_kind(), TokenKind::Semicolon) {
                 self.advance();
@@ -61,8 +62,10 @@ impl<'a> Parser<'a> {
             if matches!(self.peek_kind(), TokenKind::Eof) {
                 break;
             }
+            let start = self.peek().span.start;
             let stmt = self.parse_stmt()?;
             statements.push(stmt);
+            spans.push(Span::new(start, self.prev_end(start)));
             match self.peek_kind() {
                 TokenKind::Semicolon => {
                     self.advance();
@@ -76,7 +79,7 @@ impl<'a> Parser<'a> {
                 }
             }
         }
-        Ok(Program { statements })
+        Ok(Program { statements, spans })
     }
 
     fn parse_stmt(&mut self) -> Result<Stmt, Diagnostic> {

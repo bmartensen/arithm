@@ -1,6 +1,17 @@
+---
+type: Decisions
+title: Durable decisions
+description: Choices that currently govern the project and their reasons, newest first.
+---
+
 # Durable decisions
 
 Newest dated group first. Entries describe choices that currently govern the project, each with its reason; detailed behavior belongs in requirements and topic pages. A superseded decision is folded into its replacement.
+
+## 2026-12-31
+
+- **Command line as a program of its own:** `arithm.exe` is a small console program and `arithm-app.exe` the window. Terminals wait only for console programs and pass on their output and exit code, and calculating starts without the graphics stack. The app execution alias keeps `arithm` as the one name for callers.
+- **Named pipe between command and window:** Its access rights admit only the current Windows user, it refuses remote clients, and the answer tells the command that the window has taken over the expression. Every window listens, so none has a special role and closing one needs no handover.
 
 ## 2026-12-28
 
@@ -13,4 +24,4 @@ Newest dated group first. Entries describe choices that currently govern the pro
 - **Custom compact Rust parser and AST evaluator:** Provides a maintainable, well-tested engine supporting natural math syntax (`2x`, `=`, `:=`), automatic mode detection (scalar, 1D, parametric, polar, 2D field, implicit) and typed localized diagnostics.
 - **2.0 visualization scope — interactive 2D curves plus 2D fields and implicit curves:** Covers explicit, parametric and polar 2D curves, `f(x, y)` heatmaps/contours and implicit equations/inequalities within one compact 2D viewport. Interactive 3D surfaces and CAS/complex/vector/unit math are deliberately deferred to keep 2.0 small and focused.
 - **German and English UI with native Windows typography and system light/dark theme:** Matches sibling Microsoft Store apps and supports bilingual `de-DE` / `en-US` Store listings with minimal string overhead.
-- **Adopt harness 3.1 with `interface-text` and `store-listings` modules:** Standardizes skills (`start`, `decide`, `wrap`, `release`, `publish`), wiki memory and Microsoft Store listing maintenance.
+- **Adopt the harness with `interface-text` and `store-listings` modules:** Standardizes skills (`ticket`, `decide`, `wrap`, `release`), wiki memory and Microsoft Store listing maintenance.

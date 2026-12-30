@@ -47,6 +47,9 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "Arithm",
         options,
-        Box::new(|cc| Ok(Box::new(ArithmApp::new(cc)))),
+        Box::new(|cc| {
+            let app = ArithmApp::new(cc).listen_for_expressions(&cc.egui_ctx);
+            Ok(Box::new(app))
+        }),
     )
 }
