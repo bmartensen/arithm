@@ -14,3 +14,7 @@
 *.swo
 .DS_Store
 Thumbs.db
+
+# Local ticket drafts
+.ticket/
+.tickets/
